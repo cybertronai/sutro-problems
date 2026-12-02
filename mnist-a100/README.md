@@ -49,6 +49,7 @@ its inclusion does not qualify it for a difficulty table.
 | 2026-09-30 | 3,634 | 351.0 | [py](submissions/improved-20260930/mlp_d1.py), [report](submissions/improved-20260930/README.md) | [@yaroslavvb](https://github.com/yaroslavvb) | MLP, 200 steps, TF32 and fused AdamW; one sandboxed run |
 | 2026-10-08 | 530 | 6.7 | [py](submissions/native-mlp-d1-20261007/mlp_neighbor3_register_d1.py), [report](submissions/native-mlp-d1-20261007/README.md) | [@sjbaebae](https://github.com/sjbaebae) | Two 60-256-256-10 MLPs, 30 updates, three-neighbor voting; median of three sandboxed Modal runs |
 | 2026-10-12 | 60 | 1.6 | [py](submissions/nystrom-fisher-d1-20261012/submission.py), [report](submissions/nystrom-fisher-d1-20261012/README.md) | [@spartanhaden](https://github.com/spartanhaden) | Nyström RBF kernel ridge in a Fisher metric, 480 class-wise k-means landmarks, one Cholesky solve; no backprop; median of three independent reviewer sandboxed Modal runs ★ best |
+| 2026-12-01 | 33 | 0.41 | [py](submissions/parzen-fisher-d1-20261201/submission.py), [report](submissions/parzen-fisher-d1-20261201/README.md) | [@brunosag](https://github.com/brunosag) | Parzen window over all training rows in #125's LDA + QDA Fisher metric; one CUDA graph of cuBLAS GEMMs and NVRTC kernels (fp16 tensor-core vote against one-hot labels); no backprop; provisional: median of three author sandboxed runs on a Colab A100-40GB, awaiting reviewer Modal runs |
 
 ## Difficulty = 2 (error ≤ 3.40%)
 
