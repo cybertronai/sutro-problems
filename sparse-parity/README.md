@@ -30,7 +30,8 @@ accuracy — the secret recovery rate, i.e. the fraction of instances where all
 
 | Date       | Cost       | Submission | Contributors | Description |
 | -          | -:         | -          | -            | -           |
-| 2026-09-01 | 141,218 | [ir](submissions/packedfrontier40_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 55 audited weight-2 states + compact flow + reverse route ★ best |
+| 2026-12-04 | 53,998 | [ir](submissions/projected_static40_53998.ir), [report](submissions/projected_static40_53998.md), [py](submissions/projected_static40_53998.py), [audit](submissions/projected_static40_53998_audit.json) | [@Mizar-107](https://github.com/Mizar-107) | odd-parity 31-col projection + 18-col static partial RREF + 1-flip cap-2 walk + interval-peeling allocation ★ best |
+| 2026-09-01 | 141,218 | [ir](submissions/packedfrontier40_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 55 audited weight-2 states + compact flow + reverse route |
 | 2026-09-02 | 147,000 | [ir](submissions/packedroute40_mask32.ir), [py](packed_sparse_parity.py) | [@b0nce](https://github.com/b0nce) | `generate_packed_route40()` (cap-2 Gray prefix) |
 | 2026-09-01 | 151,943 | [ir](submissions/packedscan2_mask32.ir), [report](submissions/packedscan2_mask32.md), [py](packed_sparse_parity.py) | [@jurajselep](https://github.com/jurajselep) | `generate_packed_scan(2)` (packed-column scan + SSA layout) |
 | 2026-08-31 | 163,378 | [ir](submissions/packedwalk1_cap2_s5_mask32.ir), [report](submissions/packedwalk1_mask32.md), [py](submissions/packedwalk.py) | [@npow](https://github.com/npow) | `generate(1, 2, seed=5)` (bit-packed SIS walk, 3-phase layout, higher dev recovery) |
