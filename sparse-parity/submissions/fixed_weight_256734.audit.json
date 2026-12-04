@@ -1,0 +1,158 @@
+{
+  "upstream_commit": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "scorer_sha256": "b033d43118bfe2efa1ad7641665c548d7c83efea42f266cab17e966d785f2019",
+  "python": "3.12.3",
+  "numpy": "1.26.4",
+  "models": {
+    "fixed_weight_256734": {
+      "ir_sha256_lf": "f3fcc148c931aa560562667838c98896bc89f5cd1e057003552a8da10c3b9685",
+      "weighted_reads": 256734,
+      "lines": 34922,
+      "input_count": 594,
+      "output_count": 32
+    },
+    "packedscan_382794": {
+      "ir_sha256_lf": "6bbebaa34ab25cc3edd1a73fc1fd9b655bce03dfccef6ac893c49f4cdf2bd675",
+      "weighted_reads": 382794,
+      "lines": 58530,
+      "input_count": 594,
+      "output_count": 32
+    }
+  },
+  "suites": [
+    {
+      "key": "mask-dev",
+      "n_secrets": 128,
+      "repetitions": 8,
+      "instances": 1024,
+      "inputs_sha256_int16_le": "d76cda5095069f43162d44453c33d0d001bb7d9b03abbf7616b12d5f602a4e2d",
+      "masks_sha256_int16_le": "1c19f2b74f9f10e3cc257f6699c57707519fa6c362804dad4fc9f730b5b5a75b",
+      "models": {
+        "fixed_weight_256734": {
+          "successes": 1024,
+          "miss_indices_zero_based": []
+        },
+        "packedscan_382794": {
+          "successes": 1024,
+          "miss_indices_zero_based": []
+        }
+      },
+      "miss_details": {},
+      "ordered_case_digests_sha256": "02bd9c4d1c390e77044dfe12794aa10eb8ea224b523cb6878a9ccd082d4dd4b3"
+    },
+    {
+      "key": "packedscan-382794-pr2-adjudication-20261005-a",
+      "n_secrets": 256,
+      "repetitions": 8,
+      "instances": 2048,
+      "inputs_sha256_int16_le": "c8b695d457f467810f05bce10f6617423adf157a9be90434159ca7821bfada24",
+      "masks_sha256_int16_le": "3493ce248500c36db2e31cf01ac6a844a376bd8d6b1e76c08e990e0f37e78c7f",
+      "models": {
+        "fixed_weight_256734": {
+          "successes": 2048,
+          "miss_indices_zero_based": []
+        },
+        "packedscan_382794": {
+          "successes": 2047,
+          "miss_indices_zero_based": [
+            748
+          ]
+        }
+      },
+      "miss_details": {
+        "748": {
+          "rank": 17,
+          "projected_rank": 17,
+          "support": [
+            1,
+            3,
+            12,
+            26,
+            31
+          ]
+        }
+      },
+      "ordered_case_digests_sha256": "6151ca6a4711b7aa5435b70917908bf436a242333900dcf8420a91619df72bf7"
+    },
+    {
+      "key": "layout-m32-fixed-weight-20261202-v1",
+      "n_secrets": 256,
+      "repetitions": 8,
+      "instances": 2048,
+      "inputs_sha256_int16_le": "3625db36982a30704d7b7b675efa8a1b9920844e40b5b8be774a9f6050480d65",
+      "masks_sha256_int16_le": "3a537bb3cbf7f54a53cbf77664c17bd7332bf5cabd4d6db2b203a5c9af40d400",
+      "models": {
+        "fixed_weight_256734": {
+          "successes": 2048,
+          "miss_indices_zero_based": []
+        },
+        "packedscan_382794": {
+          "successes": 2048,
+          "miss_indices_zero_based": []
+        }
+      },
+      "miss_details": {},
+      "ordered_case_digests_sha256": "ecf207fa65ac6d7d994150558c25cf6f0bbb03f3ee79f427c68a38fd43779aaa"
+    }
+  ],
+  "diagnostics": {
+    "unique_projected_rank_17": {
+      "unique_weight_five_solution": true,
+      "rank": 18,
+      "projected_rank": 17,
+      "truth": [
+        0,
+        1,
+        2,
+        3,
+        30
+      ],
+      "instances_sha256_uint8": "adc509eb50b1c288a3a20d290d41d32ac8c27e33549f319c0200f797b1a8825b",
+      "models": {
+        "fixed_weight_256734": {
+          "output_support": [],
+          "valid_weight_five_solution": false
+        },
+        "packedscan_382794": {
+          "output_support": [
+            0,
+            1,
+            2,
+            3,
+            30
+          ],
+          "valid_weight_five_solution": true
+        }
+      }
+    },
+    "ambiguous_zero_matrix": {
+      "unique_weight_five_solution": false,
+      "rank": 0,
+      "projected_rank": 0,
+      "truth": null,
+      "instances_sha256_uint8": "b78603bc8db41fbd56206b39491ee7a2055fb42d54252de9ff068e3807beaced",
+      "models": {
+        "fixed_weight_256734": {
+          "output_support": [
+            0,
+            1,
+            2,
+            12,
+            31
+          ],
+          "valid_weight_five_solution": true
+        },
+        "packedscan_382794": {
+          "output_support": [
+            0,
+            1,
+            2,
+            3,
+            13
+          ],
+          "valid_weight_five_solution": true
+        }
+      }
+    }
+  }
+}
