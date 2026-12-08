@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "pr": 151,
+  "reviewed_head": "e78c5e2c1b8fb5a2b42829095bce8be0012644c6",
+  "base": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "ir_sha256": "a9fbc4479defe5f5b45588cd070b4853949bf26e77b3f36dd13ef7b08336f270",
+  "generator_sha256": "c55989fd2696dddfd176ea1a3b8352b874db3530077821b3d918f7e51663fcaa",
+  "harness_sha256": "b033d43118bfe2efa1ad7641665c548d7c83efea42f266cab17e966d785f2019",
+  "source_static_audit": "All six changed files, the complete 812-line generator and emitted IR reviewed. Straight-line v3 signed 8-bit fixed-address program: 594 inputs, 32 exact-match bit outputs, fixed arithmetic/bitwise/select operations, no indirect addressing, branches, network, subprocess or credential access. All initialized-read, literal, address and line-cap checks pass; trusted upstream harness bytes unchanged.",
+  "algorithm_contract": "Odd-weight anchor projection removes coordinate 31. Static partial RREF uses only columns 0..17, with zero row-mask for unpivoted columns. It enumerates all 92 masks of weight <=2 on fixed free columns 18..30, then reconstructs anchor parity. Packed pivot predicates accept the required adjacent weights. The allocator peels weighted independent interval chains and then globally renumbers cells by read frequency. Exact allocation subproblems and exact renumbering do not prove globally optimal algorithm cost.",
+  "qualified_target_scope": "The current README specifies deterministic mask-dev for the table/figure. Exact recovery 520/1024 (50.78125%) qualifies its 40% development target at 53,998 reads. Partial search and projected rank deficiencies can miss valid instances or produce wrong nonzero answers. This is empirical recovery, not universal correctness or a theorem about future suites.",
+  "independent_checks": {
+    "independent_cost": 53998,
+    "trusted_scalar_cost": 53998,
+    "trusted_vector_cost": 53998,
+    "IR_lines": 9264,
+    "body_ops": 9262,
+    "operand_and_exit_reads": 18193,
+    "max_address": 596,
+    "two_byte_identical_regenerations_with_suite_and_scoring_access_disabled": true,
+    "exhaustive_signed8bit_weight_predicate_cases": 1572864,
+    "scalar_vector_agreement_dev_cases": 31,
+    "all_author_fixed_suite_counts_and_input_truth_hashes_match": true,
+    "author_fixed_suite_count": 21,
+    "historical_public_suite_counts": {
+      "suites": 16,
+      "correct": 18339,
+      "total": 32768,
+      "baseline_correct": 15730,
+      "minimum_correct_per2048": 1047,
+      "maximum_correct_per2048": 1230
+    },
+    "author_heldout_fixed_suite_counts": {
+      "suites": 4,
+      "correct": 4976,
+      "total": 8192
+    },
+    "new_fixed_reviewer_suites": [
+      {
+        "key": "sutro-maintainer-20261207-pr151-01",
+        "successes": 1108,
+        "n": 2048,
+        "baseline_successes": 938,
+        "inputs_sha256_int16_le": "cb3a75218596c80d44ac1413e2113738cdd820c609c50a2f834e55cb7931b84f",
+        "masks_sha256_int16_le": "3b73ed2e2ffcecc532f3367bb4fb149d36ca4bab8a84578ce79c85b50244001c"
+      },
+      {
+        "key": "sutro-maintainer-20261207-pr151-02",
+        "successes": 1208,
+        "n": 2048,
+        "baseline_successes": 1029,
+        "inputs_sha256_int16_le": "55845055b5c2fbd1af6e7122fb857935feb01004dfb39e7383a61c7a330ac8da",
+        "masks_sha256_int16_le": "8df7a08f5a4b928439f0defcbc05e789115b2cb50e0de2cf4c1304ad7149bf5f"
+      },
+      {
+        "key": "sutro-maintainer-20261207-pr151-03",
+        "successes": 1044,
+        "n": 2048,
+        "baseline_successes": 1002,
+        "inputs_sha256_int16_le": "5f0485f6bfd39fcf2fc4deed6984d03d2fb2db15f183e7b92b8e9c9cdef8f5e9",
+        "masks_sha256_int16_le": "a398bb13bd178620911a7a82d9ef65e5eb82eb92eb574fc1fa6b8837c78738bb"
+      }
+    ],
+    "new_reviewer_total": {
+      "correct": 3360,
+      "total": 6144,
+      "baseline_correct": 2969
+    },
+    "all_initial_suite_outcomes_retained": true
+  },
+  "dev_failures_retained": {
+    "all_zero_outputs": 450,
+    "wrong_nonzero_outputs": 54,
+    "exact_match_failures": 504,
+    "scope": "Wrong nonzero answers score zero. The program is not guaranteed to fail closed."
+  },
+  "authored_regression_tests": {
+    "status": "PASS",
+    "methods": 4,
+    "test_source_sha256": "17a4d86bb8314e31cb951efd407a5e3cec2fd824236a6b4cab52e588dd26f22e",
+    "execution": "Direct invocation of four plain-assert no-fixture test functions under the trusted main harness; pytest runner unavailable and not installed. Includes exact regeneration/dev cost and score, scalar/vector agreement, all exhaustive predicates and audit JSON arithmetic.",
+    "results": "authored-test-replay.json",
+    "command": "authored-tests-venv-commands.json",
+    "log": "authored-tests-venv.log",
+    "prior_attempt": "Initial invocation accidentally resolved the virtualenv symlink to the base interpreter and failed importing numpy before any test. The failed command/log are retained; correcting only the interpreter path passed all four tests with source bytes unchanged."
+  },
+  "lineage": {
+    "main": "Builds on the repository packed sparse-parity ISA, popcount/chunk machinery, benchmark and allocator concepts; submitted report compares the 141,218-read prior circuit.",
+    "shared_earlier_PR150": "Odd-weight anchor projection and six Circuit utility methods are shared with PR150/@cyanseek. Exact AST comparison after removing annotations/docstrings is retained in lineage-comparison.json.",
+    "matching_methods": [
+      "clear_lowest",
+      "const",
+      "equal",
+      "nonzero",
+      "op",
+      "or3"
+    ],
+    "credit_disposition": "Parent has prepared a reviewer introduction acknowledging PR150/@cyanseek while preserving the original source/report body. This comparison does not establish private development history or intent."
+  },
+  "historical_scope": "The two author suite_key=None outcomes (1113 and 1234 of 2048) have no retained reproducible keys; they are preserved as historical claims, not independently replayed. Claims about pre-outcome source/held-out freezing and no historical tuning are not established by this audit. Own three reviewer keys and exact verification script hash were frozen in verification-plan.json before execution; no outcomes were replaced. Repetitions within each secret cluster are not independent draws and no IID binomial CI is claimed.",
+  "constructed_diagnostics": [
+    {
+      "name": "unique_projected_rank17",
+      "output_support": [
+        0,
+        1,
+        2,
+        3,
+        30
+      ],
+      "baseline_support": [
+        0,
+        1,
+        2,
+        3,
+        30
+      ],
+      "candidate_correct": true,
+      "input_sha256_uint8": "adc509eb50b1c288a3a20d290d41d32ac8c27e33549f319c0200f797b1a8825b"
+    },
+    {
+      "name": "ambiguous_zero",
+      "output_support": [],
+      "baseline_support": [],
+      "candidate_correct": null,
+      "input_sha256_uint8": "b78603bc8db41fbd56206b39491ee7a2055fb42d54252de9ff068e3807beaced"
+    }
+  ],
+  "blockers": [],
+  "recommended_disposition": "Merge the 40% development-target record with empirical scope, retained failures and explicit shared-work credit.",
+  "no_GPU_or_paid_calls": true,
+  "execution_isolation": "sandbox-exec denies network and writes outside the owned independent review tree. Primary verification used Python3.13.11/NumPy2.5.4 with CPU900s/wall1200s; authored tests used CPU300s/wall360s.",
+  "verification_sha256": "9bf71dbe6c40f28aadd2e6926101cab48df434db589b56b9517dfb303170bca0",
+  "commands_sha256": "ce400167183c26453b2cfa54676ede8bb959f27d4517a77ca20b2a704f25568c",
+  "verification_plan_sha256": "aee20fdf1a63b2468b70b857e499c97833f8c3966e2e577eabab2961c5f7fa66",
+  "created_utc": "2026-12-08T01:28:21.485212+00:00"
+}

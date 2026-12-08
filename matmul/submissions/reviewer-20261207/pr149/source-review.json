@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "pr": 149,
+  "reviewed_head": "d6c1074d801109abd7c635f8a9541485c43bf4ce",
+  "base": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "source_static_audit": "All4changed files reviewed. Adds plain v0 IR, standard-library digest/scorer wrapper and report, plus one record row. No harness edits, suite data, filesystem/network access or hidden inputs in IR. Wrapper imports only hashlib/sys/pathlib and trusted main score_4x4/_breakdown.",
+  "contract": "Exact A@B for arbitrary inputs, checked symbolically under v0 integer-polynomial semantics; static cost includes every operand read plus16output reads.",
+  "independent_proof": "All16 independent polynomial maps exactly equal the four bilinear terms for each output, with no extra/cancelled hidden terms. Trusted current-main symbolic scorer independently returns659. All256basis pairs and100signed-integer random pairs agree.",
+  "read_costs": {
+    "mul": 227,
+    "copy": 121,
+    "add": 260,
+    "output": 51
+  },
+  "lineage": "Same entrant @jurajselep as prior667; report explicitly compares predecessor667 and661PR147 and describes scheduling/lifetime/input reuse changes. Frozen verifier reuses current-main best681._breakdown transparently.",
+  "submission_IR_sha256": "df56133a2fd8a2a9fdbf4ddafb28b67ab4f4108824b6bb14169d53c21b387658",
+  "trusted_harness": {
+    "matmul/__init__.py": {
+      "bytes": 722,
+      "sha256": "b81bd729b9013020e40278c36956069bc54eda91a152595233b9355eabe60853"
+    },
+    "matmul/matmul.py": {
+      "bytes": 15240,
+      "sha256": "cb701af7e34aa330492a76e43483c7953bb55a883c95398524bcc551a15fd4d9"
+    },
+    "matmul/test_matmul.py": {
+      "bytes": 13626,
+      "sha256": "03f2db5eb7476978ba743fac493ac602ef4d33d8f40a761e0c326a48a3ecfa89"
+    }
+  },
+  "regression_scope": "Authored verifier passes. Independent exact proof and numeric cases pass. An optional main unittest-discovery attempt could not import pytest under the standard-library-only -S runtime; retained error is an environment/dependency limitation, not a candidate failure. The author70-test claim was not independently reproduced here.",
+  "blockers": [],
+  "integration_note": "The proposed new table row uses an em dash for contributor despite GitHub author @jurajselep; assigning the verified entrant when integrating would improve attribution.",
+  "no_GPU_or_paid_calls": true,
+  "isolation": "Read-only frozen Git snapshots; executed within sandbox-exec denying network and writes outside this independent output tree.",
+  "commands_sha256": "a63f1fb1d9067217417d63a00dacef924f7f5dce74a15513c21ae7582b518f8e",
+  "verification_sha256": "d5cfa147d9962c38f93f3ba69ab59aab06f8673069c8aecdf0f45803806cf237",
+  "created_utc": "2026-12-08T01:12:09.839580+00:00"
+}

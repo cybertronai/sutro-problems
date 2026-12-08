@@ -1,0 +1,100 @@
+{
+  "format": "sutro-dec7-independent-native-source-review-v1",
+  "status": "PASS",
+  "checked_utc": "2026-12-08T01:20:05.669438+00:00",
+  "pr": 152,
+  "reviewed_head": "6a9ae7543f531525fe0cb680c0b9510ae15d4f73",
+  "base_head": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "source_path": "mnist-a100/submissions/flash-rbf-pcg-d2-20261206/submission.py",
+  "source_sha256": "610c7f11ded401052c7095746979a55b40ac37127a5fa9704e762c61e094a6e1",
+  "source_bytes": 20282,
+  "function": "flash_pcg_d2",
+  "source_limit_bytes": 20480,
+  "headroom_bytes": 198,
+  "canonical_source_gate": "PASS",
+  "review_flags": [
+    "embedded data? 7 high-entropy literal(s), 13,845 characters",
+    "20,282 bytes, close to the 20,480-byte limit"
+  ],
+  "flags_resolution": "High-entropy literals are the reviewed minified CUDA source, not embedded dataset/weights. Exact source regeneration, Python AST parity outside CUDA strings, and independent C preprocessing/token checks bind the readable review to submitted bytes.",
+  "method": "Fisher metric plus class compression/FITC preconditioning and five matrix-free Flash-RBF PCG steps with one extrapolated final step; no backprop.",
+  "native_kernels_reviewed": [
+    "prep",
+    "fisher",
+    "gram",
+    "small1",
+    "f1",
+    "f2",
+    "ly1",
+    "cf",
+    "mh",
+    "ht",
+    "cp",
+    "fp",
+    "zr",
+    "dm",
+    "pv",
+    "dg",
+    "rx",
+    "fr"
+  ],
+  "native_memory_and_dataflow": [
+    "The inherited prep/gram/small1/fisher kernels have bounded60\u219264-feature rows,80 class buckets capped at208 rows, ten64\u00d764 class matrices, and2048-row Fisher evaluation. All accumulation counters/matrices in the78304-element32-bit workspace are reset by ws.zero_ every replay.",
+    "Compression uses240 landmarks and a1024-bin bounded margin histogram. ht computes the threshold and remaining tie quota; cp selects exactly4096 hard rows and assigns the remainder to bounded class centroids. Atomic hard-row slots are0..4095; centroid slots4096..4335. Empty centroids fall back to valid current-call seeds/centres.",
+    "The FP32 preconditioner forms4336\u00d7240 and240\u00d7240 matrices from current features. FP32 means TF32 is disabled for this stage; it is not a mathematical exact-arithmetic claim. R padded columns are initialized, reductions rho/G/vm are zeroed, and first PCG step overwrites all used DV/X entries.",
+    "fr uses4336 solver rows,12 key intervals of384 positions (last clipped at4336), and128-query tiles with row guards. The64-feature key and16-value shared loads have disjoint copy ownership and valid16-byte alignment. Source-size0 tails are zero-filled; clamped source pointers stay in their allocated final row.",
+    "Three rotating shared buffers are waited with wait_group1/0 and a full-block barrier before consumption/reuse. ldmatrix/mma loops are warp-uniform. AP is zeroed before split atomics; ridge is added only in split0. Every real row/class0..9 gets its required contribution; padded lanes do not read uninitialized DV/X values.",
+    "Final readout has one full key interval, computes all candidate class scores, applies deterministic low-class tie-breaking and writes every int64 query prediction. No kernel matrix is materialized, but the full prescribed RBF matvec work is performed."
+  ],
+  "native_boundary": [
+    "The submitted Python has no custom ctypes, host C/C++ library loader, process-memory read, network/file access, arbitrary integer-as-pointer injection or scorerside API. The only native entry points are fixed reviewed CUDA sources through torch.cuda._utils._nvrtc_compile/_cuda_load_module.",
+    "Official Torch2.12 implementation was read: NVRTC compiles the static character strings to CUBIN; module loading resolves named GPU kernels; launch arguments are CUDA tensor data pointers and bounded Python integers on the current CUDA stream. No opaque binary or offline compiled module is supplied.",
+    "Inline PTX is limited to numeric conversion, matrix multiply, exponentiation, shared-memory loading and asynchronous copies. No clock/globaltimer, process/device-memory scan, arbitrary external/global symbol or host syscall logic was found.",
+    "All reviewed shared allocations are below48KiB per block and thread counts are at most1024. The async-copy protocol has valid16/4-byte sizes and zero-tail semantics, disjoint per-tile destinations, waited groups and barriers before reuse. Full warp participation is preserved for mma/ldmatrix/ballot/shuffle operations."
+  ],
+  "call_state_and_contract": [
+    "Literal entry point accepts exactly three arguments. It returns a10000-element CUDA int64 label vector; no query truth or scorer internals are passed into the model.",
+    "Pointer-key fast path always calls graph.replay. The shape/device cache retains graph, original input tensor objects, prediction and workspaces; new-pointer same-shape calls copy all three current input tensors into captured buffers before replay.",
+    "Every replay recomputes the metric/features/labels/solver or Parzen readout from current input values. Accumulation workspaces reset before native kernels. Infrastructure kernel/stream/graph caches are separate from fitted outputs; graph replay is not skipped on repeated pointers.",
+    "Captured static tensors and explicit buffers are strongly rooted by the cache tuple; compiled kernel objects retain their loaded CUDA module handles. gc.collect/freeze occurs after ownership is installed. All compiler work and extra warm-up replays are confined to initialization, followed by synchronization.",
+    "The output tensor is reused across calls, as permitted by immediate scorer serialization; no caller-visible snapshot/clone guarantee is claimed. No input-dependent recognition of MNIST versus foreign data, timing manipulation or cross-process persistence was found."
+  ],
+  "lineage_and_credit": "README/source name spartanhaden PR136, sigkillme0 PR125, sjbaebae, islamborghini and brunosag PR148. Fisher kernels/parallel NVRTC compilation directly inherit PR148; solver/compression lineage is identified. No missing material upstream credit was identified.",
+  "robustness_and_evidence_limits": [
+    "SEG208 caps metric buckets; nonfinite numerical factorization outcomes and Torch2.12 compatibility require fresh empirical execution rather than a static guarantee.",
+    "The separate sd240 seed-index tensor is initialized once, then each class\u00d7eight-way bucket overwrites only its first three seed entries. If a bucket has fewer than three rows, an older bounded row index can remain and influence an empty-centroid fallback. No universal sd overwrite/reset guarantee is claimed.",
+    "Those retained integers index CURRENT-call features; they are not cached old features, weights, predictions or labels. This is a sparse-bucket initialization robustness caveat, not a demonstrated canonical-score/sandbox blocker. Do not silently add sd.zero_ to frozen source; that would require new source identity/review.",
+    "The author evidence uses Torch2.14.1; stock reviewer compatibility is determined separately on the unchanged Torch2.12 image."
+  ],
+  "CPU_evidence": {
+    "static_evidence_sha256": "9fb4ae280aed435f0bf8717578dd411288d9f52b3eeaeb42471bd183110b755e",
+    "snapshot_manifest_sha256": "20a6944581d7b022d756c242bca8bc3739df5d8e71e4a808c6c11f234229a2ef",
+    "readable_sha256": "4d83eec44c259c91d544886f478ae4f7bdbbdd81cde53eb11689d569b75347da",
+    "minifier_sha256": "a834deed3eccb06c4e117607f2a107c7f576ded99ea075c074ed488986b80766",
+    "regenerated_source_sha256": "610c7f11ded401052c7095746979a55b40ac37127a5fa9704e762c61e094a6e1"
+  },
+  "primary_implementation_references": [
+    {
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.12.0/torch/cuda/_utils.py",
+      "lines": "164-295,325-423,463-505",
+      "supports": "String compilation, CUBIN/module loading, tensor-pointer argument conversion and current-stream kernel launch."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async",
+      "supports": "Source-size-short copies zero-fill the tail; committed groups require explicit waits."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#warp-level-matrix-instructions-ldmatrix",
+      "supports": "ldmatrix aligned/sync requires uniform participating warp control flow."
+    }
+  ],
+  "remote_activity": {
+    "discussion": 0,
+    "inline": 0,
+    "reviews": 0
+  },
+  "blockers": [],
+  "disposition": "Approve native static gate for one unchanged initial canonical sandboxed reviewer group. Passing saved author records or static inspection alone does not establish the official Modal80GB score.",
+  "scope": "Full submitted Python/CUDA/PTX source read, bounded address/state reasoning and CPU-only macro/index proofs. No learner/Torch/Modal import or GPU execution by this reviewer. No formal all-input memory-safety/numerical proof or independent authentication of author execution is claimed.",
+  "auditor_sha256": "d7016cf5f2f649987f99361a7fcf4d2450661fc42c524752773774d17106120f"
+}

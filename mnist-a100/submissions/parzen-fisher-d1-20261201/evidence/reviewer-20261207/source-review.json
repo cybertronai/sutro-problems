@@ -1,0 +1,89 @@
+{
+  "format": "sutro-dec7-independent-native-source-review-v1",
+  "status": "PASS",
+  "checked_utc": "2026-12-08T01:20:05.653424+00:00",
+  "pr": 148,
+  "reviewed_head": "1b5889aecc0fba076cad8bfc21c28346450fbfb0",
+  "base_head": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "source_path": "mnist-a100/submissions/parzen-fisher-d1-20261201/submission.py",
+  "source_sha256": "cd9db78eeb580c8d83e9eb1831cc11fd5634cc99799f2cc4e38b3941d1d6a75f",
+  "source_bytes": 20134,
+  "function": "parzen_d1",
+  "source_limit_bytes": 20480,
+  "headroom_bytes": 346,
+  "canonical_source_gate": "PASS",
+  "review_flags": [
+    "embedded data? 9 high-entropy literal(s), 14,520 characters",
+    "20,134 bytes, close to the 20,480-byte limit"
+  ],
+  "flags_resolution": "High-entropy literals are the reviewed minified CUDA source, not embedded dataset/weights. Exact source regeneration, Python AST parity outside CUDA strings, and independent C preprocessing/token checks bind the readable review to submitted bytes.",
+  "method": "Closed-form LDA/QDA Fisher metric, coupled Newton-Schulz matrix roots and a full training-set Parzen readout; no backprop.",
+  "native_kernels_reviewed": [
+    "prep",
+    "gram",
+    "small1",
+    "fisher",
+    "small2",
+    "feat1",
+    "feat2",
+    "parzen",
+    "vote"
+  ],
+  "native_memory_and_dataflow": [
+    "prep uses eight full warps per block and guards each row; lane accesses cover60 input features, pad to64, and route true training labels to80 class/segment counters. XS is80\u00d7192\u00d7128; a segment slot is stored only below192, and gram caps reads by min(counter,192).",
+    "The45824-float workspace is zeroed at the beginning of every replay, including moments, raw sums, Fisher Gram, feature sums and all80 counters. All real Y16 labels are overwritten;64 padded labels stay sentinel\u22121.",
+    "gram shared32\u00d772 tiles use masked32-row loads; the256-thread output map covers each64\u00d764 element once per segment. small1 has1024 threads over64\u00d716 four-value tiles; shared accesses, class indices0..9 and64\u00d7640 precision output are bounded. All shared matrices and ten used LD/MU classes are written before use.",
+    "fisher reads2048 training rows and writes exactly11\u00d7R padded64-feature rows in JB/AB. The128 Gram segments of176 rows cover all22528 rows. small2 swizzled half2 addresses stay within each2048-word tile; it rewrites all64\u00d764 U entries.",
+    "feat1/feat2 rewrite KH/QH/LQ from current data, with sums contributed only by training rows. parzen uses16 splits of640 keys, masked query rows and zero-filled cp.async tails. Y16 allocation10064 safely covers the unmasked final label-pair fetch through index10015. ACC/MX are fully written for every real query/split.",
+    "vote reduces16 splits inside each warp, ignores padded rows, writes one int64 class0..9 per real query, and resolves equal finite scores toward the lowest class index."
+  ],
+  "native_boundary": [
+    "The submitted Python has no custom ctypes, host C/C++ library loader, process-memory read, network/file access, arbitrary integer-as-pointer injection or scorerside API. The only native entry points are fixed reviewed CUDA sources through torch.cuda._utils._nvrtc_compile/_cuda_load_module.",
+    "Official Torch2.12 implementation was read: NVRTC compiles the static character strings to CUBIN; module loading resolves named GPU kernels; launch arguments are CUDA tensor data pointers and bounded Python integers on the current CUDA stream. No opaque binary or offline compiled module is supplied.",
+    "Inline PTX is limited to numeric conversion, matrix multiply, exponentiation, shared-memory loading and asynchronous copies. No clock/globaltimer, process/device-memory scan, arbitrary external/global symbol or host syscall logic was found.",
+    "All reviewed shared allocations are below48KiB per block and thread counts are at most1024. The async-copy protocol has valid16/4-byte sizes and zero-tail semantics, disjoint per-tile destinations, waited groups and barriers before reuse. Full warp participation is preserved for mma/ldmatrix/ballot/shuffle operations."
+  ],
+  "call_state_and_contract": [
+    "Literal entry point accepts exactly three arguments. It returns a10000-element CUDA int64 label vector; no query truth or scorer internals are passed into the model.",
+    "Pointer-key fast path always calls graph.replay. The shape/device cache retains graph, original input tensor objects, prediction and workspaces; new-pointer same-shape calls copy all three current input tensors into captured buffers before replay.",
+    "Every replay recomputes the metric/features/labels/solver or Parzen readout from current input values. Accumulation workspaces reset before native kernels. Infrastructure kernel/stream/graph caches are separate from fitted outputs; graph replay is not skipped on repeated pointers.",
+    "Captured static tensors and explicit buffers are strongly rooted by the cache tuple; compiled kernel objects retain their loaded CUDA module handles. gc.collect/freeze occurs after ownership is installed. All compiler work and extra warm-up replays are confined to initialization, followed by synchronization.",
+    "The output tensor is reused across calls, as permitted by immediate scorer serialization; no caller-visible snapshot/clone guarantee is claimed. No input-dependent recognition of MNIST versus foreign data, timing manipulation or cross-process persistence was found."
+  ],
+  "lineage_and_credit": "README/source explicitly credit sigkillme0 PR125 and spartanhaden Fisher-HKNN D3 for the Fisher/LDA/QDA metric. The new Parzen readout and NVRTC implementation are attributed to brunosag; no missing inherited implementation credit was identified.",
+  "robustness_and_evidence_limits": [
+    "Metric class/segment moments cap each bucket at192 rows; the Parzen readout still uses every training row. This is a recipe detail, not a claim of exact identity to the inherited metric implementation.",
+    "The deliberately short parallel no-cache warm-up reduces compiler/cache/staging contention; no scorer timer mutation, clock reads, workload suppression or data-label oracle was found. Warm-up duration remains an empirical harness gate."
+  ],
+  "CPU_evidence": {
+    "static_evidence_sha256": "be7426b2fee8560a474ec6df73eaef5fc56ffe0b391989b24f3ad2d2fe78ceef",
+    "snapshot_manifest_sha256": "b4f619393365525e171108e2a725b436572d92195c9f4743624d87423f3d2288",
+    "readable_sha256": "35c69897b7fc8dc0cb85547f0c042f7f38aa805b258c990576ddd28da843cd07",
+    "minifier_sha256": "e98f9262bf062bd22c0f536498a37de20ad18da8c8c0da269136bdc1784aaab7",
+    "regenerated_source_sha256": "cd9db78eeb580c8d83e9eb1831cc11fd5634cc99799f2cc4e38b3941d1d6a75f"
+  },
+  "primary_implementation_references": [
+    {
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.12.0/torch/cuda/_utils.py",
+      "lines": "164-295,325-423,463-505",
+      "supports": "String compilation, CUBIN/module loading, tensor-pointer argument conversion and current-stream kernel launch."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async",
+      "supports": "Source-size-short copies zero-fill the tail; committed groups require explicit waits."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#warp-level-matrix-instructions-ldmatrix",
+      "supports": "ldmatrix aligned/sync requires uniform participating warp control flow."
+    }
+  ],
+  "remote_activity": {
+    "discussion": 0,
+    "inline": 0,
+    "reviews": 0
+  },
+  "blockers": [],
+  "disposition": "Approve native static gate for one unchanged initial canonical sandboxed reviewer group. Passing saved author records or static inspection alone does not establish the official Modal80GB score.",
+  "scope": "Full submitted Python/CUDA/PTX source read, bounded address/state reasoning and CPU-only macro/index proofs. No learner/Torch/Modal import or GPU execution by this reviewer. No formal all-input memory-safety/numerical proof or independent authentication of author execution is claimed.",
+  "auditor_sha256": "d7016cf5f2f649987f99361a7fcf4d2450661fc42c524752773774d17106120f"
+}

@@ -1,0 +1,101 @@
+{
+  "format": "sutro-dec7-independent-native-source-review-v1",
+  "status": "PASS",
+  "checked_utc": "2026-12-08T01:20:05.690249+00:00",
+  "pr": 153,
+  "reviewed_head": "7e37fd96894b0e6a680696d56a9f71d06efb6710",
+  "base_head": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "source_path": "mnist-a100/submissions/flash-hknn-d3-20261206/submission.py",
+  "source_sha256": "170503e67d7f403d01d12d192dd57242a82f597e0fedcbd3baba6057e446d930",
+  "source_bytes": 20207,
+  "function": "flash_hknn_d3",
+  "source_limit_bytes": 20480,
+  "headroom_bytes": 273,
+  "canonical_source_gate": "PASS",
+  "review_flags": [
+    "embedded data? 5 high-entropy literal(s), 11,473 characters",
+    "20,207 bytes, close to the 20,480-byte limit"
+  ],
+  "flags_resolution": "High-entropy literals are the reviewed minified CUDA source, not embedded dataset/weights. Exact source regeneration, Python AST parity outside CUDA strings, and independent C preprocessing/token checks bind the readable review to submitted bytes.",
+  "method": "Rank47 natural-gradient Fisher projection,48D features including log radius, compressed matrix-free PCG and a capped transductive HKNN readout.",
+  "native_kernels_reviewed": [
+    "f1",
+    "f2",
+    "ly1",
+    "cf",
+    "mh",
+    "ht",
+    "cp",
+    "fp",
+    "zr",
+    "dm",
+    "pv",
+    "dg",
+    "rx",
+    "fr",
+    "gu",
+    "htop",
+    "hpk",
+    "hf"
+  ],
+  "native_memory_and_dataflow": [
+    "Metric, natural-gradient and FP64 rank47 projection are recomputed from current data every replay. Side-stream covariance/E/Fi operations have explicit main/side waits before use. The32628-element32-bit workspace resets feature sums, counters, centroid accumulations, histogram, PCG reductions and uncertain-query counters every replay.",
+    "f1/f2 write47 projected coordinates plus log-radius and zero padding in64-wide rows. They populate current training labels and capped per-class vertex slots. Compression uses240 landmarks,4096 hard rows and4336 solver rows, with the same histogram/quota and PCG reset reasoning as PR152.",
+    "Flash-RBF uses three16-feature k-steps (48 active features),12 clipped384-key splits,128-query tiles, disjoint shared copies and guarded outputs. Padded coordinates are not used as an extra feature. Native class-score routing exposes only self-generated pseudo-labels, never query truth.",
+    "The readout stores predictions for all10000 queries, appends confident current-query vertices only below CAP2048, and writes uncertain-query UI/CL/SU arrays only below NU512. NC/VC are reset. All used vertex indices are current training/query rows0..19999.",
+    "gu fills all512 query buffers using a valid fallback query for inactive slots. htop performs warp-uniform early exits, masks vertex count by min(VC,CAP), and uses bounded15-bit nonnegative FP16 distance codes. Ballot ranks store at most70 neighbors; each70\u00d748 centered feature block has exact store coverage. Canonical class populations provide well over70 training examples per class.",
+    "Local Gram matrices are48\u00d748; hpk writes every49\u00d749 packed matrix and substitutes identity for inactive candidates. hf reads only active candidate triples and writes current PR[UI[q]]. Unused uninitialized htop temporaries may be read by the full-shape bmm, but its inactive results are ignored/replaced by hpk and do not enter predictions."
+  ],
+  "native_boundary": [
+    "The submitted Python has no custom ctypes, host C/C++ library loader, process-memory read, network/file access, arbitrary integer-as-pointer injection or scorerside API. The only native entry points are fixed reviewed CUDA sources through torch.cuda._utils._nvrtc_compile/_cuda_load_module.",
+    "Official Torch2.12 implementation was read: NVRTC compiles the static character strings to CUBIN; module loading resolves named GPU kernels; launch arguments are CUDA tensor data pointers and bounded Python integers on the current CUDA stream. No opaque binary or offline compiled module is supplied.",
+    "Inline PTX is limited to numeric conversion, matrix multiply, exponentiation, shared-memory loading and asynchronous copies. No clock/globaltimer, process/device-memory scan, arbitrary external/global symbol or host syscall logic was found.",
+    "All reviewed shared allocations are below48KiB per block and thread counts are at most1024. The async-copy protocol has valid16/4-byte sizes and zero-tail semantics, disjoint per-tile destinations, waited groups and barriers before reuse. Full warp participation is preserved for mma/ldmatrix/ballot/shuffle operations."
+  ],
+  "call_state_and_contract": [
+    "Literal entry point accepts exactly three arguments. It returns a10000-element CUDA int64 label vector; no query truth or scorer internals are passed into the model.",
+    "Pointer-key fast path always calls graph.replay. The shape/device cache retains graph, original input tensor objects, prediction and workspaces; new-pointer same-shape calls copy all three current input tensors into captured buffers before replay.",
+    "Every replay recomputes the metric/features/labels/solver or Parzen readout from current input values. Accumulation workspaces reset before native kernels. Infrastructure kernel/stream/graph caches are separate from fitted outputs; graph replay is not skipped on repeated pointers.",
+    "Captured static tensors and explicit buffers are strongly rooted by the cache tuple; compiled kernel objects retain their loaded CUDA module handles. gc.collect/freeze occurs after ownership is installed. All compiler work and extra warm-up replays are confined to initialization, followed by synchronization.",
+    "The output tensor is reused across calls, as permitted by immediate scorer serialization; no caller-visible snapshot/clone guarantee is claimed. No input-dependent recognition of MNIST versus foreign data, timing manipulation or cross-process persistence was found."
+  ],
+  "lineage_and_credit": "README credits spartanhaden PR137/136, sigkillme0 PR125, sjbaebae/islamborghini hull/kernel lineage, brunosag PR148 and Vincent/Bengio HKNN. The compact source doc omits brunosag but the accompanying report explicitly names that NVRTC-pattern lineage. No missing material upstream credit remains.",
+  "robustness_and_evidence_limits": [
+    "The native routing selects the first up-to512 atomic arrivals with margin<0.20, rather than globally selecting the512 lowest-margin queries. Rank47, cap/threshold routing and the new kernel arithmetic are recipe changes; this is not proved numerically equivalent to the prior D3 source.",
+    "Top70 selection assumes a populated class (true for ordinary canonical draws); it is not a robust arbitrary-label/shape API. No guarantee is made for inputs outside the published data contract.",
+    "The separate sd240 seed-index tensor is initialized once, then each class\u00d7eight-way bucket overwrites only its first three seed entries. If a bucket has fewer than three rows, an older bounded row index can remain and influence an empty-centroid fallback. No universal sd overwrite/reset guarantee is claimed.",
+    "Those retained integers index CURRENT-call features; they are not cached old features, weights, predictions or labels. This is a sparse-bucket initialization robustness caveat, not a demonstrated canonical-score/sandbox blocker. Do not silently add sd.zero_ to frozen source; that would require new source identity/review.",
+    "The author evidence uses Torch2.14.1; stock reviewer compatibility is determined separately on the unchanged Torch2.12 image."
+  ],
+  "CPU_evidence": {
+    "static_evidence_sha256": "5f064e139e1e2be963f2197fcc1273f76f1e3d6f83697ae412730cb9a3a106e8",
+    "snapshot_manifest_sha256": "41a5a240050c5175dec8e6de5dbca4898879a1cf33d3fd739ceb0daf2c5fc5f5",
+    "readable_sha256": "3c2de06a2474b0ac6f79fafa1f31a05775c1757fcca8ad0f8b8053ce2f44e319",
+    "minifier_sha256": "a834deed3eccb06c4e117607f2a107c7f576ded99ea075c074ed488986b80766",
+    "regenerated_source_sha256": "170503e67d7f403d01d12d192dd57242a82f597e0fedcbd3baba6057e446d930"
+  },
+  "primary_implementation_references": [
+    {
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.12.0/torch/cuda/_utils.py",
+      "lines": "164-295,325-423,463-505",
+      "supports": "String compilation, CUBIN/module loading, tensor-pointer argument conversion and current-stream kernel launch."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#data-movement-and-conversion-instructions-cp-async",
+      "supports": "Source-size-short copies zero-fill the tail; committed groups require explicit waits."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#warp-level-matrix-instructions-ldmatrix",
+      "supports": "ldmatrix aligned/sync requires uniform participating warp control flow."
+    }
+  ],
+  "remote_activity": {
+    "discussion": 0,
+    "inline": 0,
+    "reviews": 0
+  },
+  "blockers": [],
+  "disposition": "Approve native static gate for one unchanged initial canonical sandboxed reviewer group. Passing saved author records or static inspection alone does not establish the official Modal80GB score.",
+  "scope": "Full submitted Python/CUDA/PTX source read, bounded address/state reasoning and CPU-only macro/index proofs. No learner/Torch/Modal import or GPU execution by this reviewer. No formal all-input memory-safety/numerical proof or independent authentication of author execution is claimed.",
+  "auditor_sha256": "d7016cf5f2f649987f99361a7fcf4d2450661fc42c524752773774d17106120f"
+}

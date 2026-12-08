@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "pr": 150,
+  "reviewed_head": "62782cc2062c71f2d96947209101488cda63991d",
+  "base": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "ir_sha256": "f3fcc148c931aa560562667838c98896bc89f5cd1e057003552a8da10c3b9685",
+  "source_static_audit": "All5changed files and complete emitted IR validated. Straight-line v3 8-bit fixed-address program;594inputs/32bitoutputs; allreadsbeforeinitialization/address/literal/linecap checks pass. Generator imports only stdlib and frozen main packed_sparse_parity; no dataset/scoring reads during generation, no network/process/credential access.",
+  "algorithm_contract": "Odd-weight projection removes coordinate31. Dynamic projected RREF and first13free-coordinate routing scan2380coefficient masks of weight<=5; pivotweight accepts4-w or5-w, then reconstructs anchor parity. Rank18 projected systems are covered; lower projected rank can need an omitted free coordinate.",
+  "qualified_target_scope": "The current README explicitly measures tables and figures on mask-dev.1024/1024 qualifies its100%development target at256734reads. This is not a universal algorithm correctness or100%future-distribution claim.",
+  "independent_checks": {
+    "two_byte_identical_regenerations_with_suite_access_disabled": true,
+    "exhaustive_signed8bit_weight_predicate_cases": 1572864,
+    "scalar_vector_agreement_dev_cases": 31,
+    "independent_cost": 256734,
+    "trusted_scalar_vector_cost": 256734,
+    "all_three_author_fixed_suite_counts_and_array_hashes_match": true,
+    "new_fixed_reviewer_suites": [
+      {
+        "key": "sutro-maintainer-20261207-pr150-01",
+        "successes": 2048,
+        "n": 2048,
+        "inputs_sha256_int16_le": "8df0c5bd580ac64991c3ca9159c1f0d9467faedd3a978ee153130da08908b698",
+        "masks_sha256_int16_le": "72b4f1fec4803bf0ff26586eb5a6c0874df9a5c437b21822d87ba88ecca8861c"
+      },
+      {
+        "key": "sutro-maintainer-20261207-pr150-02",
+        "successes": 2048,
+        "n": 2048,
+        "inputs_sha256_int16_le": "8bdabea7cf35612f402385a508b8fe50ef18a0f07692e2d0072780f4db32e57a",
+        "masks_sha256_int16_le": "411ac1303d822f00b20227f4c4465dc10a977ab847d7aaf72621efd75680616b"
+      },
+      {
+        "key": "sutro-maintainer-20261207-pr150-03",
+        "successes": 2048,
+        "n": 2048,
+        "inputs_sha256_int16_le": "52a83c006fd68f8f4f5b69c5e551fc72d550f16ae9366ccc164c9445821c0ed9",
+        "masks_sha256_int16_le": "afdd0240f7282bedf9537d03dc79a4859a0fc1e72e7b2d2e5ef18633a154e67c"
+      }
+    ]
+  },
+  "disclosed_counterexample_reproduced": {
+    "name": "unique_projected_rank17",
+    "output_support": [],
+    "baseline_support": [
+      0,
+      1,
+      2,
+      3,
+      30
+    ],
+    "candidate_correct": false,
+    "input_sha256_uint8": "adc509eb50b1c288a3a20d290d41d32ac8c27e33549f319c0200f797b1a8825b"
+  },
+  "counterexample_scope": "The uniquely identifiable input has original rowrank18 and projected rowrank17. Direct trusted exhaustive C(32,5) candidate check confirms uniqueweight5solution; candidate returnszero while previous382794IRrecovers[0,1,2,3,30]. This valid-input miss is disclosed in submitted report and retained, not replaced.",
+  "ambiguous_case_outside_scored_suite": {
+    "name": "ambiguous_zero",
+    "output_support": [
+      0,
+      1,
+      2,
+      12,
+      31
+    ],
+    "baseline_support": [
+      0,
+      1,
+      2,
+      3,
+      13
+    ],
+    "candidate_correct": null,
+    "input_sha256_uint8": "b78603bc8db41fbd56206b39491ee7a2055fb42d54252de9ff068e3807beaced"
+  },
+  "lineage": "Imports repository packed_sparse_parity allocator and bounded-weight Gray walk. Report explicitly identifies shared two-phase layout and walk_order_bias15.0 as used by382794priorrecord, and compares old382794IR. Main compiler/generator/harness/ISA remain unchanged.",
+  "historical_scope": "Author assertions about when the held-out key/source were frozen are historical provenance, not independently established chronology. Own3reviewer keys were fixed in verification-plan before any own outcomes and all outcomes retained.",
+  "blockers": [],
+  "recommended_disposition": "Merge the development-target record with explicit empirical/development scope and preserved counterexample.",
+  "no_GPU_or_paid_calls": true,
+  "execution_isolation": "sandbox-exec deniesnetwork andwritesoutsideownedindependenttree; runtimePython3.13.11/NumPy2.5.4; CPUlimit900seconds/wall1200seconds.",
+  "verification_sha256": "52ff9f3e57805d8d1dfa4e21f1b3db358f2de85be9bce67ac6dc1faa5690463b",
+  "commands_sha256": "13a23dc46d0e008ee1a80705fa6016894b98a96cfbcf5efc8017c1b0dfcfff4c",
+  "created_utc": "2026-12-08T01:18:58.149151+00:00"
+}

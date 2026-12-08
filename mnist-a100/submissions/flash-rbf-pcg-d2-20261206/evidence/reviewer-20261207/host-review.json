@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "reviewed_head": "6a9ae7543f531525fe0cb680c0b9510ae15d4f73",
+  "source_sha256": "610c7f11ded401052c7095746979a55b40ac37127a5fa9704e762c61e094a6e1",
+  "source_bytes": 20282,
+  "readable_sha256": "4d83eec44c259c91d544886f478ae4f7bdbbdd81cde53eb11689d569b75347da",
+  "function": "flash_pcg_d2",
+  "review_scope": "Independent static Python host/graph/API review alongside separate native-kernel review. No learner import or execution, CPUtensor stand-in, GPU/Modal calls or source edits. Current torch package is not installed locally; fetched official PyTorch v2.12.0 source was read instead.",
+  "reviewed_at_utc": "2026-12-08T01:17:47.691503+00:00",
+  "blockers": [],
+  "checks": {
+    "snapshot_exact": true,
+    "trusted_canonical_check_source_passes": true,
+    "all4host_function_ASTs_identical_readable_vs_compact": {
+      "_kernels": true,
+      "_buffers": true,
+      "run": true,
+      "flash_pcg_d2": true
+    },
+    "captured_graph_inputs_outputs_buffers_held_alive": true,
+    "all3new_input_tensors_copied_before_same_shape_replay": true,
+    "native_launches_and_graph_replay_use_current_stream_in_torch212": true,
+    "actual_torch212_NVRTC_private_APIs_exist_with_used_signatures": true,
+    "cuda_half_mm_float32_out_dtype_supported_in_torch212": true,
+    "no_cpu_labels_or_prediction_postprocessing_host_path": true
+  },
+  "host_findings": [
+    {
+      "topic": "Graph cache ownership",
+      "finding": "Pointer key fast path replays only the originally captured retainedinput pointers; shape/device key stores graph, original3input tensors, output andB dictionary. New-pointer same-shape calls copy all3source tensors into retainedstorage, then replay. All temporaries/kernel launches are on the currentstream; captured privatepool and graphliveoutput/buffers remain referenced."
+    },
+    {
+      "topic": "Timing/stream boundary",
+      "finding": "Compilation and2eager warmups precede graphcapture; warmup160replays and CUDA synchronize occur during the foreign untimed first call. Timed same-shape calls perform needed input copies plus graphreplay; no explicit externalstream/hostwork is used to bypass events. Official CUDAGraph.cpp launches on getCurrentCUDAStream; official _CudaKernel also uses currentstream bydefault."
+    },
+    {
+      "topic": "Fresh work",
+      "finding": "Every replay begins with captured ws.zero_() clearing fitted accumulation/count/rho/G/vm state and recomputes metric/compression/preconditioner/PCG/readout from currentinputs. Allmain fitted arrays are regenerated, per parallel native review. Returning retainedo is expectedbecausegraph overwrites currentpredictions."
+    },
+    {
+      "topic": "Torch2.12",
+      "finding": "Official v2.12.0 _nvrtc_compile accepts kernel_source,kernel_name,nvcc_options and returnsbytes; _cuda_load_module acceptsbytes,listnames and returnsdict; _CudaKernel accepts grid/block/args and converts tensors/intargs appropriately. torch.mm out_dtype=torch.float32 is documented for CUDAfloat16/bfloat16 inputs. This establishes APIcompatibility, not successful NVRTCcompilation/cuSOLVERgraphcapture/numericalaccuracy on the officialimage."
+    },
+    {
+      "topic": "Global flags",
+      "finding": "TF32 is enabled for earlylearnedmetric ops and disabled for exactFP32 preconditioner beforecapture finishes; actualcaptured kernel choices are fixedatrecord time. Python globalsP containscalarrecipe, _Kcontainscompiledkernels, _Gcontainsgraphstorage; none supplies a pretrainedmodel or hiddenlabels."
+    }
+  ],
+  "limitations": [
+    {
+      "kind": "bounded_reset_robustness",
+      "detail": "sd is separately allocated zeros(240), outsidews.zero_(). prep fills3seedindices for eachclass\u00d78bucket onlyasrowsarrive. If a bucket containsfewerthan3currentrows, leftoverindices maycome frompriorwarmup/replays. There is no universaloverwriteguarantee; on canonicalbalanced10k draws this sparseevent is extremelyunlikely. Valuesremainvalid current-rowindices and nooldfeature/weight/querytruthreuse orOOB hasbeen demonstrated. Treatas disclosure, not claimcomplete universalstate reset; anysd.zero_ repairwouldbenewsource requiringseparatefreeze."
+    },
+    {
+      "kind": "validation_scope",
+      "detail": "FreshstockcanonicalModalA100-80GB3run qualification remainsneeded forofficial recordpromotion; authorColabtorch2.14/A10040GB results do notestablish stocktorch2.12 numerical/compiler behavior. NoadditionalGPUrunwaslaunchedbythisreview."
+    }
+  ],
+  "official_source_sha256": {
+    "torch/_torch_docs.py": "a580b2e1cf873f8d76371120b8a81c8ff40f848ac0e991d0b007fd062801ce52",
+    "torch/cuda/graphs.py": "f08966478d56d1f179d61a44b4317f6a0e4d0179a4e441f034fa34a801ca750c",
+    "torch/cuda/_utils.py": "4c115a10e63fe483af0e51ec44d9e2cd8bcf0d559cb372b8288f7cb0455ea509",
+    "aten/src/ATen/cuda/CUDAGraph.cpp": "0fc85f142cffb191d6aca6650c7c08c6ec7014696492941525b19309282784a1"
+  },
+  "official_sources": [
+    {
+      "path": "aten/src/ATen/cuda/CUDAGraph.cpp",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.12.0/aten/src/ATen/cuda/CUDAGraph.cpp"
+    },
+    {
+      "path": "torch/_torch_docs.py",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.12.0/torch/_torch_docs.py"
+    },
+    {
+      "path": "torch/cuda/_utils.py",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.12.0/torch/cuda/_utils.py"
+    },
+    {
+      "path": "torch/cuda/graphs.py",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.12.0/torch/cuda/graphs.py"
+    }
+  ],
+  "trusted_canonical_sha256": "1bc6d8d96a776565bc70f3ccdb91be7de57187d4495b2b0437fac98f5e120064"
+}
