@@ -1,5 +1,41 @@
 # Parzen window in a QDA-Fisher metric: difficulty 1
 
+## Independent verification — 2026-12-07
+
+Reviewed PR #148 at `1b5889aecc0fba076cad8bfc21c28346450fbfb0`. The deployment source remains
+unchanged: **20,134 bytes**, SHA-256
+`cd9db78eeb580c8d83e9eb1831cc11fd5634cc99799f2cc4e38b3941d1d6a75f`. The independent source review covers the embedded native
+kernels, memory bounds, graph ownership, and exact regeneration from the readable
+source. The scorer and official Modal runner remain unchanged.
+
+The first fixed three-run group passed **3/3 score and 3/3 energy checks** on
+Modal A100-80GB under Torch 2.12.0, with sandboxing enabled. Each run contains 11
+fresh MNIST draws and four foreign-data calls; all 45 timed calls and all energy
+windows are retained. There was no recipe tuning or replacement of failed runs.
+
+| Run | MNIST correct | Gate margin (labels) | Ranked ms | mJ above idle |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 105,066/110,000 | +1,006 | 0.580884 | 50.776 |
+| 2 | 105,084/110,000 | +1,024 | 0.603229 | 35.455 |
+| 3 | 105,160/110,000 | +1,100 | 1.529215 | 36.343 |
+
+The official median is **0.603229 ms** and **36.343 mJ per call above idle**.
+The previously accepted reviewer median was 1.627842 ms, so this is
+2.70× faster on the recorded official medians and establishes the
+D1 time record. The previous result was measured in a separate
+review group; this is not a new paired hardware comparison. Scorer-clock floors
+and device variation remain part of these outcomes; no slow run was discarded.
+
+The author's Colab A100-40GB/Torch 2.12.0 results below remain a separate evidence
+set. The reviewer reconstructed their three saved runs and comparator, but the
+author's additional 24-split accuracy claims have no raw per-split archive here
+and do not add independent qualification runs.
+
+[Raw runs, canonical reconstruction, source/author audits, measurement plan and
+stopped-app provenance](evidence/reviewer-20261207/README.md).
+
+## Original author report
+
 Entrant: [@brunosag](https://github.com/brunosag).
 
 I ran the unchanged scorer (`mnist-a100/1.2.0`, `python mnist.py submission.py:parzen_d1 --difficulty 1`) three times, sandboxed, on a Colab A100-SXM4-40GB under torch 2.12.0, the Modal image's version. All three runs passed. I have no Modal account, so these are not `run_modal.py` runs; they are the same scorer file on another A100.

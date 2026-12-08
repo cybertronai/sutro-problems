@@ -1,5 +1,48 @@
 # Flash-RBF Fisher-PCG (Difficulty 2)
 
+## Independent verification — 2026-12-07
+
+Reviewed PR #152 at `6a9ae7543f531525fe0cb680c0b9510ae15d4f73`. The deployment source remains
+unchanged: **20,282 bytes**, SHA-256
+`610c7f11ded401052c7095746979a55b40ac37127a5fa9704e762c61e094a6e1`. The independent source review covers the embedded native
+kernels, memory bounds, graph ownership, and exact regeneration from the readable
+source. The scorer and official Modal runner remain unchanged.
+
+The first fixed three-run group passed **3/3 score and 3/3 energy checks** on
+Modal A100-80GB under Torch 2.12.0, with sandboxing enabled. Each run contains 11
+fresh MNIST draws and four foreign-data calls; all 45 timed calls and all energy
+windows are retained. There was no recipe tuning or replacement of failed runs.
+
+| Run | MNIST correct | Gate margin (labels) | Ranked ms | mJ above idle |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 106,446/110,000 | +186 | 2.496963 | 86.345 |
+| 2 | 106,559/110,000 | +299 | 2.296311 | 88.992 |
+| 3 | 106,564/110,000 | +304 | 1.511905 | 85.355 |
+
+The official median is **2.296311 ms** and **86.345 mJ per call above idle**.
+The previously accepted reviewer median was 2.924269 ms, so this is
+1.27× faster on the recorded official medians and establishes the
+D2 time record. The previous result was measured in a separate
+review group; this is not a new paired hardware comparison. Scorer-clock floors
+and device variation remain part of these outcomes; no slow run was discarded.
+
+The native review identified a bounded initialization limitation: `sd`, the seed-index
+buffer, is outside `ws.zero_`. An unusually sparse class/bucket with fewer than three
+available rows can retain a warm-up-derived index for an empty-centroid fallback.
+These indices remain in bounds and refer to the current training rows; no previous
+features, weights or query truth are retained. The fixed canonical draws passed,
+but this is not a universal initialization or arbitrary-input robustness proof.
+
+The author's Colab A100-40GB/Torch 2.14.1 results below remain a separate evidence
+set. The reviewer reconstructed their three saved runs and comparator, but the
+author's additional 24-split accuracy claims have no raw per-split archive here
+and do not add independent qualification runs.
+
+[Raw runs, canonical reconstruction, source/author audits, measurement plan and
+stopped-app provenance](evidence/reviewer-20261207/README.md).
+
+## Original author report
+
 Zero-Triton NVRTC matrix-free RBF Fisher-PCG solver in a closed-form learned metric, captured in a single CUDA graph (`20,282` bytes).
 
 ## Method

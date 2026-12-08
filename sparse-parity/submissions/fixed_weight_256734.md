@@ -1,5 +1,22 @@
 # MASK32 fixed-weight scan at 256,734 weighted reads
 
+## Independent verification — 2026-12-07
+
+Reviewed PR #150 at `62782cc2062c71f2d96947209101488cda63991d`. The unchanged IR independently costs
+**256,734 weighted reads**, including final outputs.
+Trusted scalar and vector evaluators agree; the generator reproduced the exact IR
+twice with suite/scoring access disabled, and all six weight predicates passed
+262,144 triples each. All submitted fixed-suite results were reproduced.
+The three additional reviewer suites recovered **2,048/2,048, 2,048/2,048, 2,048/2,048**, respectively;
+their keys were fixed before evaluation and all outcomes are retained.
+
+The 100% target is recovery on the published development suite. The disclosed full-row-rank input with projected rank 17 was reproduced: this candidate emits zero while the older 382,794 circuit recovers the unique mask. This record does not claim universal recovery.
+
+This measures the repository's static read-cost model, not physical energy or GPU
+runtime. [Independent reports and logs](reviewer-20261207/pr150/README.md).
+
+## Original author report
+
 The circuit recovers 1,024/1,024 development masks at a static cost of
 256,734. Against the 382,794 record this saves 126,060 weighted reads
 (32.93%) per instance. Both costs include the 32 final output reads.

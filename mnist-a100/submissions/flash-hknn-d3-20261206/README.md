@@ -1,5 +1,52 @@
 # Flash-RBF Fisher-PCG + Tensor-Core HKNN (Difficulty 3)
 
+## Independent verification — 2026-12-07
+
+Reviewed PR #153 at `7e37fd96894b0e6a680696d56a9f71d06efb6710`. The deployment source remains
+unchanged: **20,207 bytes**, SHA-256
+`170503e67d7f403d01d12d192dd57242a82f597e0fedcbd3baba6057e446d930`. The independent source review covers the embedded native
+kernels, memory bounds, graph ownership, and exact regeneration from the readable
+source. The scorer and official Modal runner remain unchanged.
+
+The first fixed three-run group passed **3/3 score and 3/3 energy checks** on
+Modal A100-80GB under Torch 2.12.0, with sandboxing enabled. Each run contains 11
+fresh MNIST draws and four foreign-data calls; all 45 timed calls and all energy
+windows are retained. There was no recipe tuning or replacement of failed runs.
+
+| Run | MNIST correct | Gate margin (labels) | Ranked ms | mJ above idle |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 107,298/110,000 | +268 | 2.373972 | 262.438 |
+| 2 | 107,367/110,000 | +337 | 2.637968 | 427.669 |
+| 3 | 107,496/110,000 | +466 | 3.245523 | 227.761 |
+
+The official median is **2.637968 ms** and **262.438 mJ per call above idle**.
+The previously accepted reviewer median was 3.510784 ms, so this is
+1.33× faster on the recorded official medians and establishes the
+D3 time record. The previous result was measured in a separate
+review group; this is not a new paired hardware comparison. Scorer-clock floors
+and device variation remain part of these outcomes; no slow run was discarded.
+
+The native review identified a bounded initialization limitation: `sd`, the seed-index
+buffer, is outside `ws.zero_`. An unusually sparse class/bucket with fewer than three
+available rows can retain a warm-up-derived index for an empty-centroid fallback.
+These indices remain in bounds and refer to the current training rows; no previous
+features, weights or query truth are retained. The fixed canonical draws passed,
+but this is not a universal initialization or arbitrary-input robustness proof.
+
+This is an algorithm variant of the earlier D3 learner: it uses a rank-47 metric
+and corrects at most the first 512 uncertain rows. It does not claim numerical
+equivalence to the rank-48 predecessor.
+
+The author's Colab A100-40GB/Torch 2.14.1 results below remain a separate evidence
+set. The reviewer reconstructed their three saved runs and comparator, but the
+author's additional 24-split accuracy claims have no raw per-split archive here
+and do not add independent qualification runs.
+
+[Raw runs, canonical reconstruction, source/author audits, measurement plan and
+stopped-app provenance](evidence/reviewer-20261207/README.md).
+
+## Original author report
+
 Zero-Triton NVRTC matrix-free RBF Fisher-PCG solver in a rank-47 natural-gradient Fisher metric with a tensor-core ballot-radix HKNN local-hull readout, captured in a single CUDA graph (`20,207` bytes).
 
 ## Method

@@ -1,0 +1,120 @@
+{
+  "reviewed_head": "851ea37ec28f9e767b667fa6875fcc5d076550fd",
+  "trusted_base": "2e7514dbf44f3c290f50ca043bc85e8ab117adf8",
+  "source_sha256": "9b6310f2b30610a7e5228e768e1e37f556bb1ca35efc27dd7752dcf4ce17a79f",
+  "source_bundle_sha256": "ffb9daac55e8a1d47181ee3f6f6e40fdfa4bd173be30d1944bf9e65f6749e04c",
+  "source_bundle_hash_definition": "SHA256 of JSON source_sha256 mapping from protocol.json, sort_keys=True,separators=(comma,colon); entry module SHA is separate from complete source bundle.",
+  "entry_point": "source/reversible-memory/ordered_learner.py:train_predict",
+  "source_sha256_by_file": {
+    "source/procedure-transfer/learner.py": "1718fe571efbfba2f7e1e8e72f118ceb580c0867371b43baf8a498d15bdcca9a",
+    "source/procedure-transfer/reference/config.json": "8be66ac6d67a59b87941a91c3232e65265e4f2d0c767d32cde29d2cc88938040",
+    "source/procedure-transfer/reference/ensemble.py": "469ea2f57bb6a094be482f7dc9be9a6df9851bf33584361f1ad9d9f5281afa3b",
+    "source/procedure-transfer/reference/ordered_backend/bn_ops.py": "ca7eee9ec46bec9a24c0d13f3bf731fc97d46232620b5379d39d8c9b4b35fd6d",
+    "source/procedure-transfer/reference/ordered_backend/bn_ref.py": "e5fb448a4f326eedc867134157fa7e66cb82bee78aef7099f19853d5c1d8552c",
+    "source/procedure-transfer/reference/ordered_backend/cpu_ref.py": "627035f412d9ad9897640a6c1fe2d485385e412027a29bf0451ba54b2b82ca9b",
+    "source/procedure-transfer/reference/ordered_backend/network.py": "90b68b2d43ee3a2033d51579757280bc40210909dc1347f454f91678977ddf16",
+    "source/procedure-transfer/reference/ordered_backend/ops.py": "8fa76136767540a86d9d6cb9f30b3f8985dcf4e6724d93c4d2ba5951b502138e",
+    "source/procedure-transfer/reference/ordered_backend/schedule.py": "e11ec4da5157f611547070551f1e8a5f4c4130e3b0a92eb354fe2a2c5d7dd7da",
+    "source/procedure-transfer/reference/provenance.json": "28a92f7ec54ed87a8f6e0889e1baa55842445529f6e1eb03bbd213f11f82a5d9",
+    "source/reversible-memory/ordered_learner.py": "9b6310f2b30610a7e5228e768e1e37f556bb1ca35efc27dd7752dcf4ce17a79f",
+    "source/reversible-memory/ordered_models.py": "0757c9774c945702fced2a35c2a3fbc19ada0b840c157d50d82acb880ef449d2",
+    "source/reversible-refinement/extra_ops.py": "c615c7bc574f857883be85f98bc51bcfe69f4db5023989f1cbf1f54ad505c8ce",
+    "source/reversible-refinement/models.py": "ad434456ef580062fcc9220a9de31f0115ff496fde3515521506f8deeabc7fb2",
+    "source/reversible-refinement/protocol.json": "434628db480076eac31f8e5dbecb500c316886a4942095c62b7e890beb81d2f0"
+  },
+  "blockers": [],
+  "status": "PASS",
+  "review_type": "Independent static source, contract, provenance and saved-evidence review; no GPU or submitted code execution.",
+  "reviewed_at_utc": "2026-12-08T01:14:08.317294+00:00",
+  "contract": {
+    "task": "MNIST-medium ordered9x9, 10000training/10000test examples from disjoint prefixes of one randomized official60000training pool",
+    "required_draws": 11,
+    "declared_error_target_percent": 3,
+    "required_correct": 106700,
+    "uncertainty": "Mean accuracy plus sample standard deviation across11 draws, in percentage points; not a confidence interval.",
+    "efficiency": "Per complete training-and-prediction task; NVML idle-adjusted A100 costs with measurement exclusions declared; spatial-grid metrics may be unmeasured.",
+    "not_applicable": [
+      "mnist-a100/1.2.0 secret60Drelease/sandbox/20KiB rules",
+      "mnist-a100 three-stock-Modal-run record protocol",
+      "A requirement to beat another submission or to add an unpublished maintainer confirmation batch"
+    ]
+  },
+  "source_api": {
+    "function": "train_predict(train_images,train_labels,test_images,draw_seed,architecture=rev32_b4_lift_relu)",
+    "inputs": {
+      "train_images": "float32(10000,1,9,9),finite[0,1]",
+      "train_labels": "integer(10000,),0..9",
+      "test_images": "float32(10000,1,9,9),finite[0,1]",
+      "draw_seed": "dataset identifier, not learner initialization seed"
+    },
+    "output": "int64(10000,)labels plus reproducibility metadata",
+    "member_seeds": [
+      11,
+      22,
+      33
+    ],
+    "config": "rev32_b4_lift_relu, four16+16 additive coupling blocks alpha.25, input-preserving31channel lift, dense2592\u2192128\u219210 head,8epochs\u00d779minibatches(B128,last16),SGD.03/momentum.9/L2.0001"
+  },
+  "static_findings": [
+    {
+      "topic": "Data/truth boundary",
+      "finding": "Runner load_inputs reads and serializes exactly train_images,train_labels,test_images. Learner validates only these arrays. No test labels, downloaded MNIST pool, checkpoint or embedded fitted tensor enters model execution. Source filesystem reads are code/config/provenance, not training examples or hidden labels."
+    },
+    {
+      "topic": "Initialization/reset",
+      "finding": "CPU torch.manual_seed(member_seed) drives constructor RNG and He-uniform fan-in resets; biases zero. Network retains fresh initial copies. Every invoke replays parameter/momentum and schedule-offset reset before all8epochs and inference. Schedules are seed-only PCG64 affine/permutation constants. No learned state crosses draws."
+    },
+    {
+      "topic": "Image priors",
+      "finding": "Convolutional geometry and mild affine augmentation are explicit architectural priors in an ordered9x9 task. The medium rules permit this; the separate secretly rotated60D restrictions do not apply. No embedded examples, fixed fitted weights or dataset-index lookup found."
+    },
+    {
+      "topic": "Coupling backward",
+      "finding": "Reverse loop reconstructs x2 from y2\u2212alphaG(y1), combines the G adjoint with dy1, reconstructs x1 from y1\u2212alphaF(x2), and combines the F adjoint with dy2. All branch/weight/input derivatives complete before one SGD update; reusable scratch is recomputed before use. FP32 reconstruction is approximate, as disclosed."
+    },
+    {
+      "topic": "Kernel ownership/masks",
+      "finding": "Read inherited scalar FP32 convolution/dinput/dweight/matmul/rows/normalization/SGD/augmentation and new elementwise slice/concat/axpby kernels. Each output lane owns its store; full final batches128/16 are separately captured; boundary loads/stores masked; no atomics or tensor cores. In-place axpby is elementwise. No new cross-lane race/uninitialized-read path found. This is static review, not independent CUDA/compiler proof."
+    },
+    {
+      "topic": "State during preparation",
+      "finding": "CUDA-graph preparation executes warmup/capture steps, but final initialization and every measured invoke reset weights, momentum and schedule offset. All gradients and inference outputs are subsequently overwritten. Preparation/JIT/schedule upload are explicitly excluded from measured resident timing."
+    },
+    {
+      "topic": "Source lineage/attribution",
+      "finding": "All8 CNN reference files independently match original repository commitee09cc74096f4c9f87e9a80f9d782f4d3569c5f7. Reconstruction/model/extraop hashes match the supplied Sep14 reconstruction protocol. Attribution names Yaroslav requirements, Codex original study/reconstruction, Claude Code packaging/verification. No source-credit blocker."
+    }
+  ],
+  "known_discussion": {
+    "comments": 0,
+    "inline_comments": 0,
+    "reviews": 0,
+    "checks_configured": false,
+    "scope": "Fresh GitHub metadata/endpoints contained no discussion or previously raised review issue at audit time."
+  },
+  "official_environment": {
+    "base_image": "ghcr.io/ab-10/wikitext-bench@sha256:95de89319ba89c53a91d5440a5db4ff46f68b05031062c0a760ec3caa48dc42f",
+    "gpu": "A100-40GB",
+    "software": {
+      "torch": "2.5.1+cu124",
+      "triton": "3.1.0",
+      "numpy": "2.2.6",
+      "cuda": "12.4",
+      "nvidia-ml-py": "12.560.30"
+    },
+    "cpu": 4,
+    "memory_mib": 16384,
+    "runner_sha256": "09c109d397a8b92ae2a1802a6a114c3a36bc563035f5ae8acf8575c41e314520",
+    "nvml_helper_sha256": "39816c3ba6bfc726f77f45094a8eba61e3fa48e50b93300129ef16878b9beb7a",
+    "trusted_generator_sha256": "982bedbc56d928760f47f78017102652fe5492c57e3160e410514ded445744fa",
+    "trusted_evaluator_sha256": "b2d9842f4539947cc3a192e8aa29e0490cfd7271c633838b7c81b5e1bff9f697",
+    "scope": "Base image digest and Python package versions are pinned; apt-installed gcc is not version-pinned. Full saved PTX hashes are metadata; no compiler numerical replay was performed here."
+  },
+  "fresh_verification_recommendation": {
+    "required_by_published_rules": "The existing frozen11-draw author evidence, independently rescored against regenerated inputs/truth, already satisfies the published accuracy evidence contract. No additional maintainer GPU batch is mandated.",
+    "minimal_optional_reproduction": "If desired, one independently prepared complete three-member fit on existing draw00 with the exact old pinned environment can compare prediction/logit hashes; keep new evidence separate and every failure. It is a reproducibility diagnostic, not a replacement11-draw qualification set.",
+    "optional_energy": "Repeat the same complete resident task with paired-idle NVML on A100-40GB, with source/runtime/input hashes frozen, and retain measured exclusions. Do not silently run under current mnist-a100 stock image or substitute80GB timing for40GB metadata.",
+    "new_draws": "If a new accuracy set is elected, freeze all11seeds and source before examining results; report all outcomes and never replace failed draws."
+  },
+  "disposition": "Approve as a valid non-record MNIST-medium3% submission using the independently reconstructed author evidence, with existing measurement scope. No changes or paid rerun are necessary to remedy a discovered blocker."
+}

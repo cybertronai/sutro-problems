@@ -1,5 +1,11 @@
 # MNIST-medium: RevNet-4 with a lossless lift, 3% error target
 
+## Independent evidence review — December 7, 2026
+
+The exact frozen eleven-draw predictions reconstruct to **107,081 / 110,000 correct**, **97.346364% ± 0.157751 pp sample SD**, clearing the 3% band by 381 labels. Dataset payloads, disjoint train/test IDs, all confusion matrices, source pins, reset/initialization semantics and the source-before-predictions-before-scoring Git chronology were checked independently against the published ordered-image contract. All 18 NVML counter intervals reconstruct: mean RevNet energy is **1,460,689.963 mJ** and runtime **35,418.079 ms**; matched control energy is **772,712.197 mJ**. This is valid non-record research. The review rechecks the supplied predictions, provenance and counters; it does not claim an additional reviewer training batch. [Retained reviewer audits](evidence/reviewer-20261207/) document the scope and limitations.
+
+## Original author report
+
 Submission date: November 23, 2026. Tier: MNIST-medium (10,000 train / 10,000 test, 9 × 9). Declared target: **3% mean error**.
 
 **97.3464% ± 0.1578 pp** mean accuracy ± sample standard deviation over eleven fresh draws, with **107,081 / 110,000 correct**. This **meets** the inclusive 3% band, which requires 106,700 correct. It also meets the 5%, 8% and 12% bands, and not the 2% band. The lowest draw scored 97.01%.

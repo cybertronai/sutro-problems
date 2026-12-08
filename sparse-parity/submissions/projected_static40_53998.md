@@ -1,5 +1,22 @@
 # Sparse Parity — 40% target at 53,998 weighted reads
 
+## Independent verification — 2026-12-07
+
+Reviewed PR #151 at `e78c5e2c1b8fb5a2b42829095bce8be0012644c6`. The unchanged IR independently costs
+**53,998 weighted reads**, including final outputs.
+Trusted scalar and vector evaluators agree; the generator reproduced the exact IR
+twice with suite/scoring access disabled, and all six weight predicates passed
+262,144 triples each. All submitted fixed-suite results were reproduced.
+The three additional reviewer suites recovered **1,108/2,048, 1,208/2,048, 1,044/2,048**, respectively;
+their keys were fixed before evaluation and all outcomes are retained.
+
+All 16 historical public suites and four author held-out suites were also replayed. The table qualifies the published 40% development target; it does not claim universal recovery. The generator shares the odd-weight anchor projection and six circuit utility implementations with [PR #150](https://github.com/cybertronai/sutro-problems/pull/150) by [@cyanseek](https://github.com/cyanseek); the retained lineage comparison documents that shared structure without inferring private development history. All four authored regression functions passed by direct plain-assert invocation; pytest was unavailable. A prior interpreter-path error and the corrected run are retained. The two author outcomes without retained random suite keys remain historical claims; they were not independently replayed.
+
+This measures the repository's static read-cost model, not physical energy or GPU
+runtime. [Independent reports and logs](reviewer-20261207/pr151/README.md).
+
+## Original author report
+
 - **Author:** [@Mizar-107](https://github.com/Mizar-107)
 - **Date:** 2026-12-04
 - **Problem:** MASK32 sparse parity, 40% recovery target (`n=32, k=5, m=18`)
