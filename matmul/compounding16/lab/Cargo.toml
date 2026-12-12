@@ -1,0 +1,20 @@
+[package]
+name = "sutro-lab"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[dependencies]
+sutro-migration = {path="../migration"}
+sutro-pack = { path = "../packing", default-features = false }
+sutro16 = {path="../rust"}
+sutro-joint = {path="../joint"}
+sutro-fragment = {path="../fragment"}
+sutro-windows = {path="../windows/rust"}
+sutro-copy-search = {path="../copies/rust/solver"}
+sutro-copy-moves = {path="../copies/rust/moves"}
+serde_json = "1.0.154"
+rusqlite = "0.37"
+
+[profile.release]
+codegen-units = 1

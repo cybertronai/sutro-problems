@@ -1,0 +1,27 @@
+[package]
+name = "copy-search"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "copy-search"
+
+[dependencies]
+sutro-copy-moves = { path = "moves" }
+sutro-copy-search = { path = "solver" }
+sutro16 = { path = "../../rust" }
+serde_json = "1.0.154"
+sutro-windows = { path = "../../windows/rust", optional = true }
+
+[features]
+repair = ["dep:sutro-windows"]
+
+[profile.release]
+codegen-units = 1
+
+[workspace]
+members = ["solver","moves"]
+
+[[bin]]
+name = "copy-controls"
+path = "src/bin/controls.rs"
+required-features = ["repair"]

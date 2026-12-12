@@ -1,0 +1,15 @@
+[package]
+name = "sutro-migration"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sutro-joint = {path="../joint"}
+serde_json = "1.0.154"
+sutro16 = {path="../rust"}
+sutro-fragment = {path="../fragment"}
+sutro-copy-search = {path="../copies/rust/solver"}
+
+[profile.release]
+codegen-units = 1

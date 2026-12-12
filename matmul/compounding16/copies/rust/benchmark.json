@@ -1,0 +1,33 @@
+{
+  "method": "Alternate three single-threaded replays of each fixed parent. Time includes parsing, candidate generation, scoring and emission. Archive execution and process startup are excluded.",
+  "baseline": "Python with the native C++ relay solver",
+  "variant": "Rust",
+  "cases": [
+    {
+      "parent": "46e8798a99b698e9",
+      "child": "bef9738a4bf56e21",
+      "score": 61741,
+      "args": "--seed 343747 --direction end --width 5 --count 1200 --neutral .85 --pref 0 --mode 0 --limit 9 --trials 2",
+      "tested": 1110,
+      "placements": 2197,
+      "solves": 13823,
+      "nodes": 4826,
+      "moves": 323,
+      "python_seconds": [2.405067901010625, 2.3910685890587047, 2.4250850159442052],
+      "rust_seconds": [0.717219724, 0.715296648, 0.721585699]
+    },
+    {
+      "parent": "bef9738a4bf56e21",
+      "child": "3554a3bbd8968696",
+      "score": 61740,
+      "args": "--seed 2819334 --direction later --width 5 --count 2300 --neutral 1 --pref -1 --mode 1 --limit 5 --trials 1",
+      "tested": 2300,
+      "placements": 2300,
+      "solves": 19654,
+      "nodes": 7667,
+      "moves": 239,
+      "python_seconds": [4.0175377619452775, 4.036478744004853, 4.01269536302425],
+      "rust_seconds": [1.5272182239999998, 1.538343259, 1.524210988]
+    }
+  ]
+}

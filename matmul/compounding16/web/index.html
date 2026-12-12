@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sutro · 16×16 matmul</title>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css"><script defer src="/maps.js"></script><script defer src="/layouts.js"></script><script defer src="/path.js"></script><script defer src="/walks.js"></script><script defer src="/parents.js"></script><script defer src="/transfers.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#overview"><img src="/mark.svg" alt="" width="31" height="31">Sutro</a>
+<nav aria-label="Views"><a href="#overview">Overview</a><a href="#activity">Activity</a><a href="#path">Path</a><a href="#matrix" id="matrixNav" hidden>Costs</a><a href="#layouts">Layouts</a><a href="#evidence">Evidence</a></nav>
+<div class="sync"><span id="state" role="status">Connecting</span><button id="pause" aria-label="Pause live updates" title="Pause live updates"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg></button>
+<button id="theme" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch to dark theme">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+</button></div>
+</div></header>
+<main class="wrap">
+<div class="headline"><div><div class="eyebrow">MATRIX MULTIPLICATION</div><h1>16×16 energy search</h1></div><div class="date" id="stamp"></div></div>
+<div id="error" hidden role="alert"></div><p id="restored" class="muted" hidden></p>
+<section id="overview">
+<div class="box hero">
+<div class="winner">
+<div class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-5m-3-7 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5Z"/></svg> Best verified cost</div>
+<button id="best" class="huge" title="Inspect the best program">—</button>
+<div class="unit">weighted reads · lower is better</div>
+<div id="savings"></div>
+<div class="actions"><button id="inspect" class="primary">Inspect program <span>→</span></button><a id="download" class="outline" aria-label="Download best IR" title="Download best IR" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>IR</a></div>
+</div>
+<div class="plot">
+<div class="row plotTitle"><h2>Search progress</h2><div class="switch" id="range"><button data-mode="near" aria-pressed="true">Near best</button><button data-mode="recent" title="Zoom to the last twelve record improvements" aria-pressed="false">Recent</button><button data-mode="all" aria-pressed="false">All costs</button><button data-mode="last" aria-pressed="false">Last 100</button></div></div>
+<div id="graph"><canvas id="chart" role="img" aria-label="Trial cost and best verified cost by trial"></canvas><div id="tip" hidden></div></div>
+<div class="chartfoot"><span class="legend"><i></i>Best so far <b></b>Trial cost</span>
+<div class="axis"><span id="axis"></span><button type="button" class="axisButton" id="toggleAxis" title="Switch x-axis">By time ⇄</button></div></div>
+</div>
+<div class="kpis" id="metrics"></div>
+<div id="rustLive" hidden></div>
+</div>
+<details id="ties" class="box" hidden>
+  <summary><strong id="tieHeadline"></strong><span id="tieSpan"></span></summary>
+  <div class="tieBody">
+    <div><h3>Copies per program</h3><div id="copyHist" role="img"></div><div class="row muted" id="copyScale"></div></div>
+    <div><div class="row"><label for="tieMetric">Compare by</label>
+      <select id="tieMetric"><option value="copies">Copy count</option><option value="copy">Copy cost</option><option value="mul">Multiply cost</option><option value="add">Add cost</option><option value="output">Output cost</option></select>
+    </div><div id="tieCompare"></div></div>
+  </div>
+  <div id="copyLimits" hidden>
+    <h3>How many copies are necessary?</h3>
+    <p class="muted">Each calculation fixes the arithmetic and partial-sum transfers. Input copies may move to another tier or be deleted. Each remaining input copy stays at its original time.</p>
+    <div id="copyLimitRows"></div>
+  </div>
+  <p class="muted">Each distinct program at the best cost counts once. Fewer copies can mean more expensive reads. Open either program to see how the costs balance.</p>
+</details>
+<div class="box" id="verificationLive" hidden>
+  <div class="row"><strong>Checking schedules</strong><a href="#evidence/permutations">View the model →</a></div>
+  <div id="checkingRows"></div>
+  <p class="muted">Each pass prices alternative read times or changes to the order of arithmetic. Only verified programs change the best score.</p>
+</div>
+<details id="pricingLive" class="box" hidden>
+  <summary><span>Rust allocation tests</span><strong id="activeCount"></strong><span id="moveCount"></span></summary>
+  <div id="activeRuns"></div>
+  <p class="muted">Each job tests storage changes and checks whether values fit at each point in time. Parent scores are verified. The chart updates when the archive receives a complete program.</p>
+</details>
+<div class="row sectionBar"><h2>Research directions</h2><span class="muted" id="directionNote"></span></div>
+<div class="lanes" id="lanes"></div>
+<button type="button" class="outline" aria-controls="lanes" aria-expanded="false" id="moreLanes" hidden>Show all directions</button>
+<div class="row sectionBar"><h2>Latest evaluations</h2><a href="#activity">View activity →</a></div>
+<div id="latest" class="box table"></div>
+</section>
+<section id="path" hidden>
+  <div class="box panel">
+    <div class="row pathHead">
+      <div><div class="eyebrow">VERIFIED ANCESTRY</div><h2>Path to the selected program</h2></div>
+      <select id="pathSource" aria-label="Select path"></select>
+    </div>
+    <p id="pathMessage" class="muted" role="status">Loading ancestors…</p>
+    <div id="pathBody" hidden>
+      <div class="pathMetrics" id="pathMetrics"></div>
+      <div class="row pathControls">
+        <b id="pathStep"></b>
+        <div class="actions"><button type="button" class="outline" id="pathRise">Previous increase</button><button type="button" class="outline" id="pathZoom">Zoom in</button></div>
+      </div>
+      <div id="pathPlot" role="img"></div>
+      <div class="pathScroll">
+        <button id="pathPrev" class="outline" aria-label="Previous step">←</button>
+        <input id="pathRange" type="range" min="0" max="1" value="0" aria-label="Select a step on this path">
+        <button id="pathNext" class="outline" aria-label="Next step">→</button>
+      </div>
+      <div class="row pathFoot"><div><i class="swatch"></i>Cost <i class="swatch"></i>Increase</div><span id="pathBounds"></span></div>
+    </div>
+  </div>
+  <div class="pathPanels" id="pathPanels" hidden>
+    <div class="box panel">
+      <div class="row pathHead"><strong id="pathLane"></strong><span id="pathTag"></span></div>
+      <div id="pathPair"></div>
+      <p class="muted" id="pathNote"></p>
+      <div id="pathRecovery"></div>
+      <div class="actions" id="pathActions"></div>
+    </div>
+    <div class="box panel">
+      <div class="row pathHead"><strong>Read costs</strong>
+        <select id="pathCompare" aria-label="Compare step costs with">
+          <option value="prior">Previous program</option><option value="root">Starting program</option>
+        </select>
+      </div>
+      <div id="pathTable"></div>
+    </div>
+  </div>
+  <p class="muted pathScope">This view follows the primary parent of each verified program. Some steps also use sections from other programs. Open a step to inspect its sources. Each change shows what happened on this path. It does not estimate how well a technique works in general.</p>
+</section>
+<section id="matrix" hidden>
+  <div class="row mapTitle"><h2>Energy by matrix entry</h2>
+    <div class="actions"><span id="mapProgram"></span><select id="mapSource" aria-label="Program to analyze"></select></div>
+  </div>
+  <p id="mapLoading" class="muted" role="status">Build the Rust profiler to enable cost maps.</p>
+  <div id="mapPanel" hidden>
+    <div class="box panel matrixPlot">
+      <div class="row mapButtons">
+        <div class="switch" aria-label="Matrix"><button data-map="C">Output C</button><button data-map="A">Input A</button><button data-map="B">Input B</button></div>
+        <div class="switch" aria-label="Cost scale"><button data-delta="yes">vs. seed</button><button data-delta="no">Cost</button></div>
+      </div>
+      <div id="mapCaption" class="muted"></div>
+      <div id="heatmap" role="group" aria-label="Costs of 256 entries. Select a cell or use the arrow keys."></div>
+      <div class="scale"><span id="scaleLow"></span><i id="mapScale"></i><span id="scaleHigh"></span></div>
+      <div id="mapNote" class="muted"></div>
+    </div>
+    <div class="mapContext">
+      <div class="box panel">
+        <div class="row"><h2 id="mapKey"></h2><span id="mapAddress" class="quiet"></span></div>
+        <div class="cellAmount"><strong id="mapValue"></strong><span>weighted reads</span><b id="mapDelta"></b></div>
+        <div class="compare" id="mapBreakdown"></div>
+        <div class="row mapJumps"><span class="muted">Select an entry on the map</span><div class="actions"><button class="outline" data-extreme="min">Lowest</button><button class="outline" data-extreme="max">Highest</button></div></div>
+      </div>
+      <div class="box panel">
+        <h2 id="termHeading"></h2>
+        <div id="perTerm" role="group" aria-label="Inspect one of 16 product costs"></div>
+        <div id="mapTerm"></div>
+      </div>
+      <div class="box panel">
+        <div id="mapTotal"></div>
+        <p id="mapExplain" class="muted"></p>
+        <p class="muted">Indices start at zero. Shared costs use exact fractions. Values on this page are rounded for display.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="layouts" hidden>
+  <div class="row layoutsTitle">
+    <h2>Which starting layouts work best?</h2>
+    <a class="muted" href="/api/layouts" download="sutro-layouts.json">Results JSON ↓</a>
+  </div>
+  <p class="muted layoutIntro">Rust built 770 configurations from the matrix dimensions. Some produced the same program. All received three optimization passes, then 25 selected cases were rebuilt and run for 18 passes. <a id="comparisonLink" href="#layouts/trials" hidden>Compare the two extended searches ↓</a></p>
+  <div class="box panel">
+    <div class="row layoutPicker">
+      <select id="layoutGroup" aria-label="Layout experiment">
+        <option value="geometryC">Panel splits · serial sums</option>
+        <option value="geometryA">Panel splits · pairwise sums</option>
+        <option value="chunksA">Inner groups and input copies</option>
+        <option value="walksA">Visit order and input copies</option>
+      </select>
+      <div class="switch" id="layoutLength"><button aria-pressed="false" data-length="3">Screening</button><button aria-pressed="true" data-length="18">Longer runs</button></div>
+    </div>
+    <div class="layoutHero">
+      <div class="layoutExample">
+        <div class="row"><h3 id="layoutCode">Selected design</h3><span class="muted" id="layoutRank"></span></div>
+        <div id="layoutShape" role="img"></div>
+        <div id="layoutGroups" class="muted"></div>
+      </div>
+      <div class="layoutHistory">
+        <div class="row">
+          <div><div class="label" id="layoutStep">Read cost</div><div id="layoutScore"></div></div>
+          <div class="layoutDrop"><div class="muted">Saved since initial build</div><strong id="layoutSaved"></strong></div>
+        </div>
+        <div id="layoutTrend" role="img"></div>
+        <label for="layoutCursor" class="row"><span id="layoutAction"></span><b id="layoutPass"></b></label>
+        <input id="layoutCursor" type="range" min="0" max="18" step="1" value="18">
+        <div class="row muted layoutAxis"><span>Initial build</span><span id="layoutFinal">Pass 18</span></div>
+      </div>
+    </div>
+    <p id="layoutCaption" class="muted"></p>
+  </div>
+  <div class="row sectionBar layoutHeader"><h2>Ranked at this pass</h2><span class="muted" id="layoutCount" role="status"></span></div>
+  <div class="box layoutList">
+    <div class="layoutItem layoutHead"><span>Case</span><span>Panels</span><span>Row groups by panel</span><span>Inputs and sums</span><span>Cost</span><span>Saved</span></div>
+    <div id="layoutRows"></div>
+  </div>
+  <div class="row layoutPager"><p class="muted">Select a row to compare its path. Select its cost to inspect the program.</p>
+    <div class="actions"><button id="layoutPrev" class="outline">← Previous</button><button id="layoutNext" class="outline">Next →</button></div>
+  </div>
+  <p class="muted layoutFoot">Each numbered region shows a group of outputs in visit order. Rows are grouped for display. Some runs visit nonadjacent rows together. Each chart compares a single set of seeds and search limits. The selected runs are a subset of the screening results.</p>
+  <div id="layoutTrials" class="box panel story" hidden>
+    <div class="row"><div class="eyebrow">EXTENDED SEARCH</div><span class="muted" id="trialCount"></span></div>
+    <h2>Do uneven panels keep their lead?</h2>
+    <p>Cases #024 and #000 resumed at pass 18. Each search can reuse its own earlier programs. The two searches use matching seeds and limits. The lines show the best cost so far.</p>
+    <div id="trialLeaders" class="row"></div>
+    <div id="trialChart" role="img"></div>
+    <label class="row" for="trialCursor"><span id="trialPhase"></span><b id="trialPosition"></b></label>
+    <input type="range" min="0" max="740" step="1" value="740" id="trialCursor">
+    <div class="row trialFooter">
+      <div id="trialPhases" class="actions"></div>
+      <span id="trialDifference" role="status"></span>
+    </div>
+    <p id="trialTime" class="muted"></p>
+    <div id="trialNow" hidden>
+      <h3>Current batch</h3>
+      <div class="batchControls">
+        <button type="button" class="track0" data-lane="rust_layout7"><b>7 + 9</b><span></span><progress max="1" value="0" aria-label="7 + 9 trials complete"></progress><small></small></button>
+        <button type="button" class="track1" data-lane="rust_layout8"><b>8 + 8</b><span></span><progress max="1" value="0" aria-label="8 + 8 trials complete"></progress><small></small></button>
+      </div>
+      <p class="muted">Select a layout to view its evaluations. The chart adds each batch when both runs have been checked.</p>
+    </div>
+  </div>
+</section>
+<section id="activity" hidden>
+<div class="row filters"><h2>Evaluation history</h2><div><input type="search" id="query" maxlength="80" aria-label="Search by cost, hash or note" placeholder="Cost, hash or note"><select aria-label="Filter by direction" id="byLane"><option value="">All directions</option></select><select id="byState" aria-label="Filter by result"><option value="">All results</option><option value="improved">Improved parent</option><option value="record">New best</option><option value="equal">Equal cost</option><option value="slower">Higher cost</option><option value="accepted">Other new programs</option><option value="duplicate">Duplicate</option><option value="rejected">Rejected</option></select></div></div>
+<div id="laneNote" class="box" hidden></div>
+<div class="row pagebar"><div id="meta" class="muted" role="status"></div>
+<div class="actions"><button class="outline" type="button" id="newer">← Newer</button><button class="outline" type="button" id="older">Older →</button></div></div>
+<div id="history" class="box table"></div>
+<div class="actions pager"><button class="outline" id="newer2">← Newer</button><button class="outline" id="older2">Older →</button></div>
+<div class="row sectionBar"><h2>Controller notes</h2></div><div id="notes" class="box"></div>
+</section>
+<section id="evidence" hidden>
+<div class="row evidenceMenu">
+  <label for="evidenceJump">Jump to study</label>
+  <select id="evidenceJump" aria-label="Jump to a study"><option value="">All studies</option></select>
+  <a href="#evidence" id="evidenceTop">Top ↑</a>
+</div>
+<div class="evidenceGrid">
+<div class="box panel" id="throughput" hidden><div class="eyebrow">RUST WORKERS</div>
+<h2>How much faster is the search?</h2>
+<p>Wall time for the same inputs and search limits. Each pair produced identical program files. Speedup is specific to the workload in that row.</p>
+<div id="timingTable"></div>
+<p class="muted">Window batches use four workers and the same C++ search. The other tests use one core. The ten passes rebuild all 512 input trees and reproduce the same ten program hashes. Only the joins include both external symbolic checks. All timings exclude archive writes.</p>
+  <details id="twistBench" hidden>
+    <summary>Pricing 122,880 product moves in Rust</summary>
+    <p id="twistInfo"></p>
+    <div class="row treeSelect">
+      <label for="twistPick">Measure</label>
+      <select id="twistPick">
+        <option value="wall">Elapsed time</option>
+        <option value="cpu">CPU time</option>
+        <option value="rate">Moves per second</option>
+      </select>
+    </div>
+    <div id="twistCompare" aria-live="polite"></div>
+    <p class="muted" id="twistCopy"></p>
+    <p class="muted">Both builds used three CPU cores. All four runs returned byte-identical costs and proposals. Only the screen is timed. Promising changes still have to fit in memory and pass the scorer.</p>
+  </details>
+  <details id="nativeBench" hidden>
+    <summary>Comparing three Rust builds</summary>
+    <p id="nativeInfo"></p>
+    <div class="row treeSelect"><label for="nativePick">Workload</label><select id="nativePick"></select></div>
+    <div id="nativeTable"></div>
+    <p class="muted" id="nativeNote"></p>
+  </details>
+  <details id="scaling" hidden><summary>Rust scheduling at larger sizes</summary><div id="scaleTable"></div></details></div>
+<div class="box panel" id="witness" hidden><div class="eyebrow">CONTROLLED REPLAY</div>
+<h2>Which equal-cost edits helped?</h2>
+<p>The original search kept 426 edits before a one-point improvement. We removed all but four of those edits, then tested all 16 subsets in order. Each proposal used its original random state.</p>
+<div id="witnessTable"></div>
+<p class="muted">Only the four together reproduced the gain in this replay. Other sequences may work too. Click any cost to inspect the program.</p></div>
+<div class="box panel story" id="swaps" hidden>
+  <div class="eyebrow">ARITHMETIC ORDER</div>
+  <h2>Did the most promising swap save anything?</h2>
+  <p id="swapIntro"></p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><label for="swapSpan">Positions apart</label>
+        <select id="swapSpan"><option value="4">1 to 4</option><option value="3">1 to 3</option>
+          <option value="2">1 to 2</option><option value="1">Adjacent</option></select>
+      </div>
+      <div id="swapBars" aria-live="polite"></div>
+      <p class="muted" id="swapTotal"></p>
+    </div>
+    <div>
+      <div class="row"><h3>Top candidate</h3><button class="outline" type="button" id="swapFlip" aria-pressed="false">Show new order</button></div>
+      <div id="swapOrder" aria-live="polite"></div>
+      <div class="swapMetrics" id="swapMetrics"></div>
+      <p id="swapMeaning"></p>
+      <div class="row" id="swapLinks"></div>
+    </div>
+  </div>
+  <p class="muted" id="swapNote"></p>
+  <div id="nearChecks" hidden>
+    <div class="row"><h3>Checking shared storage</h3><span id="nearCount"></span></div>
+    <p id="nearCaption"></p>
+    <div id="nearMap" aria-hidden="true"></div>
+    <div id="nearKey"></div>
+    <div class="row nearSelect">
+      <label for="nearSlider">Inspect a group</label>
+      <input id="nearSlider" type="range" min="0" max="495" value="214">
+      <button id="nearNext" type="button" class="outline">Next full solve</button>
+    </div>
+    <p id="nearReadout"></p>
+    <p class="muted">Each square covers 16 arithmetic positions. Pairs start in the marked group and can end up to four positions later. The solver can change storage for the affected inputs and sums. A saving needs a valid program to count.</p>
+  </div>
+</div>
+<div class="box panel story" id="adjacent" hidden>
+  <div class="row"><div class="eyebrow">SWAP BOUNDS</div><span class="muted" id="adjCovered"></span></div>
+  <h2>Could one swap beat 61,565?</h2>
+  <p id="adjLead"></p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><label for="adjScope">Pairs to inspect</label><select id="adjScope"></select></div>
+      <div class="swapMetrics" id="adjCounts"></div>
+      <h3>Swaps still able to save a point</h3>
+      <div id="adjStages"></div>
+      <p class="muted" id="adjPartition"></p>
+    </div>
+    <div>
+      <div class="row"><h3 id="adjPair">Inspect a pair</h3><button type="button" class="outline" id="adjTight">Tightest bound</button></div>
+      <div class="adjNav">
+        <button type="button" class="outline" id="adjPrev" aria-label="Previous pair">←</button>
+        <input type="range" min="0" max="1" value="0" id="adjSelect" aria-label="Pair by arithmetic position">
+        <button type="button" class="outline" id="adjNext" aria-label="Next pair">→</button>
+      </div>
+      <div id="adjReason" aria-live="polite"></div>
+      <p id="adjDecision"></p>
+    </div>
+  </div>
+  <p class="muted">Only the order of the products and additions is fixed after each swap. Copies can move, branch or disappear. The additions for each output can combine different partial sums. Results apply to one swap from this program. Sequences of changes can still help.</p>
+  <div class="row" id="adjFiles"></div>
+</div>
+<div class="box panel story" id="orders" hidden>
+  <div class="row"><div class="eyebrow">CONSECUTIVE INSTRUCTIONS</div><a href="#evidence/adjacent">Swap bounds →</a></div>
+  <h2 id="ordersTitle">Checking every order</h2>
+  <p id="ordersIntro"></p>
+  <div id="orderQueue" hidden></div>
+  <div id="orderResults" hidden>
+    <div class="policyGrid">
+      <div>
+        <div class="row">
+          <label for="orderWidth">Block length</label>
+          <select id="orderWidth"></select>
+        </div>
+        <div class="row">
+          <label for="orderRank">Starting rank</label>
+          <input type="number" inputmode="numeric" id="orderRank" value="1" min="1" max="7934">
+        </div>
+        <div class="adjNav">
+          <button type="button" class="outline" id="orderPrev" aria-label="Previous block">←</button>
+          <input type="range" min="1" max="7934" value="1" id="orderSeek" aria-label="Select starting rank">
+          <button type="button" class="outline" id="orderNext" aria-label="Next block">→</button>
+        </div>
+        <h3 id="orderHeading">Operations</h3>
+        <div id="orderList"></div>
+        <div class="row" id="orderExamples">
+          <button class="outline" type="button" id="orderCheapest">Largest initial saving</button>
+          <button class="outline" type="button" id="orderClose">Tightest bound</button>
+        </div>
+      </div>
+      <div>
+        <div class="row"><h3>Choose an order</h3><span class="muted" id="orderCount"></span></div>
+        <div id="orderGrid" role="group" aria-label="Instruction orders"></div>
+        <div aria-live="polite">
+          <div class="swapMetrics" id="orderCosts"></div>
+          <p id="orderNote"></p>
+        </div>
+      </div>
+    </div>
+    <p class="muted" id="orderScope"></p>
+    <div class="row" id="orderFiles"></div>
+  </div>
+</div>
+<div class="box panel story" id="rotations" hidden>
+  <div class="row"><div class="eyebrow">THREE INSTRUCTIONS</div><a href="#evidence/swaps">Two-way swaps →</a></div>
+  <h2>Can rotating three instructions save a point?</h2>
+  <p id="cycleIntro"></p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><label for="cycleSpan">Distance from first to last</label>
+        <select id="cycleSpan"></select>
+      </div>
+      <div class="swapMetrics" id="cycleCounts"></div>
+      <div id="cycleProgress"></div>
+      <p class="muted" id="cycleSummary"></p>
+    </div>
+    <div>
+      <div class="row"><h3>Largest initial saving</h3><button class="outline" type="button" id="cycleFlip" aria-pressed="false">Rotate</button></div>
+      <div id="cycleOrder" aria-live="polite"></div>
+      <p id="cyclePrice"></p>
+    </div>
+  </div>
+  <p class="muted">The first pass lets every input and sum pick its own storage. Rust then tests groups of moves against shared storage. If a group hits a limit or only works with fractions, it can be split into separate cases. Only a verified program changes the record.</p>
+</div>
+<div class="box panel story" id="conflict" hidden>
+  <div class="row"><div class="eyebrow">STORAGE CONFLICT</div><span class="muted">61,567 → 61,565</span></div>
+  <h2>Why did the order matter?</h2>
+  <p>The proposed swap needed an extra slot in tier 1. Loading A[10,1] earlier freed a slot in tier 17 for C[6,2]. Step through the four schedules to see what fits.</p>
+  <div id="conflictTabs" role="group" aria-label="Choose a schedule"></div>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><b id="conflictStep"></b><span id="conflictOp" class="muted"></span></div>
+      <div class="stepNav">
+        <button id="conflictPrev" class="outline" aria-label="Previous instruction">←</button>
+        <input id="conflictRange" type="range" aria-label="Instruction number">
+        <button id="conflictNext" class="outline" aria-label="Next instruction">→</button>
+      </div>
+      <div id="conflictStorage" aria-live="polite"></div>
+      <p class="muted">Each square is one address. The counts show live values immediately after the instruction. A red square would need a slot that does not exist.</p>
+    </div>
+    <div>
+      <div id="conflictFacts"></div>
+      <div id="conflictCosts" class="transferFees"></div>
+      <p id="conflictCaption"></p>
+      <a href="#evidence/transfers">Compare input schedules →</a>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="permutations" hidden>
+  <div class="row"><div class="eyebrow">PRODUCT ORDER</div><span class="muted" id="permScope"></span></div>
+  <h2>Which products could trade places?</h2>
+  <p>Each output is a sum of 16 products. The map shows what happens to storage costs when two products trade times. It uses a model that lets any number of products move, with one timing change per input.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><label for="permSource">Program</label><select id="permSource"></select></div>
+      <div class="row"><label for="permMapMode">Map of outputs</label><select id="permMapMode"><option value="all">Tied swaps per cell</option><option value="one">Selected swap cost</option></select></div>
+      <div id="permMap" role="group" aria-label="16 by 16 output matrix. Use arrow keys to select an output."></div>
+      <div class="row" id="permScale"><span></span><i></i><span></span></div>
+      <p class="muted">Rows and columns start at zero. Select a cell or use the arrow keys to inspect its products.</p>
+    </div>
+    <div>
+      <div class="row"><h3 id="permCell"></h3><button type="button" class="outline" id="permReset">First proposal</button></div>
+      <div class="row"><label for="permPair">Exchange indices</label><select id="permPair"></select></div>
+      <p id="permFormula"></p>
+      <div id="permDelta" aria-live="polite"></div>
+      <p id="permMeaning"></p>
+      <p class="muted" id="permExplanation"></p>
+      <div class="row" id="permLinks"></div>
+    </div>
+  </div>
+  <p id="permLimit"></p>
+  <div id="wideStudy" hidden>
+    <div class="row"><h3 id="wideTitle"></h3><span id="wideBound"></span></div>
+    <p id="wideScope"></p>
+    <div class="row" id="wideLower"></div>
+    <p class="muted" id="wideResidual"></p>
+    <div class="row" id="wideLinks"></div>
+  </div>
+  <div id="pairStudy" hidden>
+    <div class="row"><h3>What if each input moves twice?</h3><span id="pairBound"></span></div>
+    <p id="pairCoverage"></p>
+    <div id="pairCounts"></div>
+    <p id="pairScope" class="muted"></p>
+    <div class="row" id="pairLinks"></div>
+  </div>
+</div>
+<div class="box panel story" id="parents" hidden>
+  <div class="row"><div class="eyebrow">PARENT SELECTION</div><span class="muted" id="populationSize"></span></div>
+  <h2>Which programs add the most variety?</h2>
+  <p>Every group starts with the first program to reach the selected cost. The next 31 come from four different selection rules. Move the slider to compare shorter lists.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><label for="populationPick">Starting cost</label><select id="populationPick"></select></div>
+      <div class="row"><label for="populationMetric">Compare</label><select id="populationMetric"><option value="windows">Product sequences</option><option value="tiers">Operand tiers</option></select></div>
+      <div id="populationBars" aria-label="Choose a selection rule"></div>
+      <label class="row" for="populationN"><span>Programs per group</span><strong id="populationCount"></strong></label>
+      <input type="range" min="1" max="32" value="32" id="populationN">
+      <p class="muted" id="populationRule"></p>
+    </div>
+    <div>
+      <h3 id="populationMethod"></h3>
+      <p id="populationDefinition"></p>
+      <div id="populationInfo"></div>
+      <h3>Search results</h3>
+      <p class="muted" id="populationProgress" role="status"></p>
+      <div id="populationOutcome"></div>
+    </div>
+  </div>
+  <details id="joinStudy" hidden>
+    <summary>Can switching between programs save a point?</summary>
+    <div class="policyGrid">
+      <div>
+        <div class="row"><label for="joinChoice">Test</label><select id="joinChoice"></select></div>
+        <p id="joinScope">Switch at any instruction boundary where both programs hold the same values in the same tiers. A switch keeps the work already paid for and follows the other program from there.</p>
+        <div id="joinFacts"></div>
+      </div>
+      <div>
+        <h3 id="joinTitle"></h3>
+        <p id="joinResult"></p>
+        <p id="joinExample" hidden></p>
+        <p class="muted">The scan groups states by a 128-bit signature. Accidental matches could add extra switches. Equal states always match, so ruling out a gain this way still holds for exact handoffs. This leaves open other donor sets, changes to the live values and wider tier choices.</p>
+      </div>
+    </div>
+  </details>
+  <details id="copyStudy" hidden>
+    <summary>How many copies can this schedule drop?</summary>
+    <div class="policyGrid">
+      <div>
+        <div class="row"><label for="compactChoice">Schedule</label><select id="compactChoice"></select></div>
+        <div id="copyFacts"></div>
+        <div class="row"><a id="copyTable" download>Download integer prices ↓</a></div>
+      </div>
+      <div>
+        <h3 id="copyTitle"></h3>
+        <p id="copyResult"></p>
+        <p class="muted">The bound keeps each product, addition and partial-sum transfer in place. Input reads may change suppliers, storage tiers may change and input copies may be removed. The bound leaves other orderings open.</p>
+      </div>
+    </div>
+  </details>
+</div>
+<div class="box panel story" id="earlyEdits" hidden>
+  <div class="row"><div class="eyebrow">RUST REPLAY</div><span class="muted" id="editStamp"></span></div>
+  <h2>Which instructions saved a point?</h2>
+  <p>These three searches found a saving by looking again between edits. Select a verified result to compare the same 13 products immediately before and after the local repair.</p>
+  <div class="row editFilters">
+    <div class="row treeSelect"><label for="editTrial">Result</label><select id="editTrial"></select></div>
+    <div class="row treeSelect"><label for="editType">Show</label><select id="editType">
+      <option value="copy">Copies</option><option value="mul">Multiplications</option>
+      <option value="add">Additions</option><option value="all">All instructions</option>
+    </select></div>
+  </div>
+  <p class="muted" id="editFinding"></p>
+  <div id="editExpenses" aria-label="Change in read cost by operation"></div>
+  <div class="policyGrid">
+    <div id="editBefore"></div>
+    <div id="editAfter"></div>
+  </div>
+  <p class="muted" id="editGuide"></p>
+  <p class="muted" id="editMethod"></p>
+</div>
+<div class="box panel story" id="layers" hidden>
+  <div class="row"><div class="eyebrow">WINDOW REPLAY</div><span class="muted" id="layerCount"></span></div>
+  <h2>When did the one-point saving appear?</h2>
+  <p>One 21-step search ended at 61,577. Reopening 12 products after step 11 found 61,576. The replay below tests overlapping windows around products 3,910–3,921 at the start and on both sides of each repair.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="layerLimit">States per layer</label><select id="layerLimit"><option value="220">220</option><option value="16384">16,384</option></select></div>
+      <div id="layerTimeline" aria-label="Select a step"></div>
+      <p class="muted" id="layerScope"></p>
+      <div id="layerPrograms"></div>
+      <p class="muted" id="layerNote"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="layerStep">Tested step</label><select id="layerStep"></select></div>
+      <div class="compare" id="layerTypes"></div>
+      <p class="muted" id="layerDetail"></p>
+    </div>
+  </div>
+  <p class="muted">Each number in the middle columns counts windows that saved a weighted read. Overlapping windows often find the same change. The last column counts searches that discarded states to stay within the limit. A zero in the middle columns does not rule out a better program.</p>
+</div>
+<div class="box panel story" id="factors" hidden>
+  <div class="row"><div class="eyebrow">SEARCH VARIANTS</div><span class="muted" id="factorCount"></span></div>
+  <h2>Which changes help on fresh seeds?</h2>
+  <p id="factorOverview">Each set uses one program and one seed. The eight runs turn three options on and off in every combination. They can group related row and column reads, choose between copies of an input, and price the use of scarce storage before selecting repairs.</p>
+  <p id="rampOverview" hidden>All three runs use the same starting program, seed and repair budget. Only the storage prices used to pick repairs differ. Smooth limits jumps between instructions. Best of six tries six price calculations and favors a tight bound, then smaller jumps. The scorer always charges the full cost of every read.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect" id="factorBatch" hidden><label for="factorGroup">Trial</label><select id="factorGroup">
+        <option value="factors">All eight combinations</option>
+        <option value="ramps">Smoothing storage prices</option>
+      </select></div>
+      <div class="row treeSelect"><label for="factorParent">Programs</label><select id="factorParent"></select></div>
+      <div class="row treeSelect" id="factorComparison"><label for="factorMode">Compare</label><select id="factorMode">
+        <option value="arms">Against baseline</option><option value="bits">One option at a time</option>
+      </select></div>
+      <div class="compare" id="factorTable"></div>
+      <p class="muted" id="factorSummary"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="factorSet">Matched set</label><select id="factorSet"></select></div>
+      <div id="factorRuns"></div>
+      <p class="muted" id="factorDetail"></p>
+    </div>
+  </div>
+  <p class="muted" id="rampDesign" hidden>For each of 14 scores, the first program and the one with the fewest copies when selected each get 14 new seeds. A trial stops at the first win or after 19 steps. Related programs can give similar results.</p>
+  <p class="muted" id="factorDesign">Each starting score contributes two programs, the first to reach it and the one with the fewest copies when selected. Each program gets 12 seeds. The search covers all 4,096 products and stops at the first win or after 29 steps. All eight outcomes within a set are related.</p>
+</div>
+<div class="box panel story" id="turns" hidden>
+  <div class="row"><div class="eyebrow">TEMPORARY CHANGES</div><span class="muted" id="turnsCount"></span></div>
+  <h2>When is a saving visible?</h2>
+  <p>Each program goes through up to 14 steps. An edit changes product order or storage, repricing redistributes storage, and repairs keep changes that cost the same. A saving available between stages can disappear by the end.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect" id="turnsBatch" hidden><label for="turnsGroup">Trial</label><select id="turnsGroup">
+        <option value="turns">Timing of rechecks</option>
+        <option value="ends">Where to recheck</option>
+      </select></div>
+      <div class="row treeSelect"><label for="turnsParent">Start</label><select id="turnsParent"></select></div>
+      <div class="compare" id="turnsTable"></div>
+      <p class="muted" id="turnsSummary"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="turnsSet">Matched set</label><select id="turnsSet"></select></div>
+      <div id="turnsRuns"></div>
+      <p class="muted" id="turnsDetail"></p>
+      <p class="muted" id="turnsPhases"></p>
+    </div>
+  </div>
+  <p class="muted" id="turnsEnds" hidden>Each of 16 scores has two starts, the first program and the one with the fewest copies when selected. Both get 20 fresh seeds. All four methods revisit up to 18 changed windows per phase. Ends requires overlap with the first or last 800 products. Random uses a common shuffle for both regions. Improved counts gains over the start and Extra counts gains over the shared walk.</p>
+  <p class="muted" id="turnsInitial">Improved compares each run to the start. Extra compares it to the shared walk. Checks cover 10 to 13 products. Three methods test up to 18 changed windows per stage, prioritizing brief changes, sampling at random or requiring overlap with the first or last 800 products. Edit only tries up to 52 windows immediately after the edit with a larger search budget per window. These starts share ancestors.</p>
+</div>
+<div class="box panel story" id="rescan" hidden>
+  <div class="row"><div class="eyebrow">MATCHED RECHECKS</div><span class="muted" id="rescanCount"></span></div>
+  <h2>Does a second look pay off?</h2>
+  <p>Each set shares one walk of up to 21 steps. Five strategies revisit the same intermediate programs around the final 768 products. Each can test up to 46 extra windows of 12 products per step and keeps the original result if it wins or ties.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="rescanParent">Starting cost</label><select id="rescanParent"></select></div>
+      <div class="compare" id="rescanTable"></div>
+      <p class="muted" id="rescanSummary"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="rescanSet">Matched set</label><select id="rescanSet"></select></div>
+      <div id="rescanRuns"></div>
+      <p class="muted" id="rescanDetail"></p>
+    </div>
+  </div>
+  <p class="muted">Improved counts wins over the starting program. Extra counts wins over the shared walk. The mixed strategies split the checks before and after each batch of equal-cost repairs. The last two spend all checks on one side. The starts share ancestors, and the extra wins are rare.</p>
+</div>
+<div class="box panel story" id="regions" hidden>
+  <div class="row"><div class="eyebrow">REGION COMPARISON</div><span class="muted" id="regionCount"></span></div>
+  <h2>Where did the search find savings?</h2>
+  <p>Each set uses one program and seed. The three searches target the last 768 products, a randomly placed block of 768 earlier products, or the whole sequence. Each can take 38 steps and check up to 115 windows per step. A saving ends the run.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect" id="regionBatchRow" hidden><label for="regionBatch">Programs</label><select id="regionBatch"><option value="0">First set</option><option value="1">Newer set</option></select></div>
+      <div class="row treeSelect"><label for="regionParent">Starting cost</label><select id="regionParent"></select></div>
+      <div class="compare" id="regionTable"></div>
+      <p class="muted" id="regionStats"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="regionSet">Matched set</label><select id="regionSet"></select></div>
+      <div id="regionDetail"></div>
+      <p class="muted" id="regionInfo"></p>
+    </div>
+  </div>
+  <p class="muted" id="regionCaveat"></p>
+</div>
+<div class="box panel story" id="repairs" hidden>
+  <div class="row"><div class="eyebrow">SIX SELECTED WINS</div><span id="repairCount" class="muted"></span></div>
+  <h2>What happens if we skip a step?</h2>
+  <p>These six searches each saved one weighted read. For each, the replay removes one part of the method at a time. The table counts how often the saving survived. These cases were selected because they won.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="compare" id="omissionTable"></div>
+      <p class="muted">Keeping equal-cost repairs mattered in all six runs. Later choices can change when a step is skipped, so the results apply to these replays.</p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="repairPick">Winning run</label><select id="repairPick"></select></div>
+      <div id="repairPrograms"></div>
+      <p id="repairInputs" class="muted"></p>
+      <h3 id="repairLocation"></h3>
+      <div class="compare" id="repairDelta"></div>
+      <p id="repairLocal" class="muted"></p>
+      <div id="repairRecheck"></div>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="priority" hidden>
+  <div class="row"><div class="eyebrow">PROOF-GUIDED REPAIRS</div><span class="muted" id="priorityCount"></span></div>
+  <h2>Do storage conflicts point to better repairs?</h2>
+  <p>Three earlier proofs pointed to a bottleneck near product 1,363. Each matched set runs the same Rust search three times. One gives nearby windows extra weight, one removes the bonus and one moves it 2,048 products away.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="priorityBatch">Matched searches</label><select id="priorityBatch"><option value="1">Fresh seeds</option><option value="0">Original seeds</option></select></div>
+      <div id="priorityTable"></div>
+      <p class="muted" id="priorityNote"></p>
+    </div>
+    <div>
+      <div class="row treeSelect"><label for="priorityCase">Compare programs</label><select id="priorityCase"></select></div>
+      <div id="priorityRun"></div>
+      <p class="muted" id="priorityInfo"></p>
+    </div>
+  </div>
+  <p class="muted">The original set includes the run that reached 61,603. Each fresh set reuses an original starting program with a new seed. Runs stop after the first improvement or 14 passes. The parent programs share ancestry.</p>
+</div>
+<div class="box panel story" id="policies" hidden><div class="row"><div class="eyebrow">MATCHED RUST EXPERIMENTS</div><span class="muted" id="policyCount"></span></div>
+<h2>Which regions should the search revisit?</h2>
+<p>Each group starts from the same program and seed. Both branches move products and rebuild sums. One first exchanges values between storage tiers. Both then test 116 windows per pass, either uniformly or near increases in read cost.</p>
+<div class="policyGrid">
+<div><div id="policyMeans"></div>
+<p class="muted">Each column uses completed groups only. A hit means the final cost beat the starting program. Savings are weighted reads per group. The 25 related parents each have four seeds.</p></div>
+<div><div class="row"><button id="prevGroup" class="outline" aria-label="Previous group">←</button><span id="policyParent"></span><button id="nextGroup" class="outline" aria-label="Next group">→</button></div>
+<div id="policyRun"></div><p class="muted" id="policySeed"></p></div>
+</div></div>
+<div class="box panel story" id="focusStudy" hidden>
+  <div class="row"><div class="eyebrow">COST MAP EXPERIMENT</div><span class="muted" id="focusCount"></span></div>
+  <h2>Does tracing shared costs help?</h2>
+  <p>After the same storage and product changes, each method picks 129 windows per pass. Uniform sampling gives every product the same priority. The others favor higher costs near an instruction, higher costs per product on the map, or higher copy costs alone.</p>
+  <div class="policyGrid">
+    <div>
+      <div id="focusMeans"></div>
+      <p class="muted">Savings start after the common changes. Each run has two passes. Wins and losses compare the final score against uniform sampling on the same input. A dash indicates the reference group.</p>
+    </div>
+    <div>
+      <div class="row"><strong>Inspect a matched run</strong><select id="focusCase" aria-label="Select matched run"></select></div>
+      <div id="focusSeed"></div>
+      <div id="focusResult"></div>
+      <p class="muted" id="focusNote"></p>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="copyPairs" hidden>
+  <div class="eyebrow">COPY TIMING · MATCHED SLOTS</div>
+  <h2>Do storage prices help choose copy times?</h2>
+  <p id="pairIntro"></p>
+  <div class="policyGrid">
+    <div>
+      <div id="copyChoice" role="group" aria-label="Select a starting program"></div>
+      <p class="muted">Bars show savings on the first solve. The striped part shows how much more the bound allows, with no guarantee that a program can reach it.</p>
+    </div>
+    <div>
+      <div id="copyPairStats" aria-live="polite"></div>
+      <p class="muted" id="copyPairNote"></p>
+    </div>
+  </div>
+  <p class="muted">For each input, the control samples the same number of slots from the same pool, with the same minimum spacing. These are related past records. The guided solves took longer, so this comparison measures placement quality at a fixed slot count.</p>
+</div>
+<div class="box panel story" id="treeStudy" hidden>
+  <div class="row"><div class="eyebrow">COPY TIMING · EXACT BOUNDS</div><span class="muted" id="treeCount"></span></div>
+  <h2>Which copy times matter?</h2>
+  <p>Each run fixes the arithmetic slots and the output being computed at each addition. The solver can remove copies, choose read sources, regroup sums and assign addresses. Some runs also offer new copy slots. Each slot fixes an input and a time.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="treeCase">Starting cost and test</label>
+        <select id="treeCase" aria-label="Select copy timing test"></select>
+      </div>
+      <div id="treeOutcome"></div>
+      <p class="muted" id="treeDetail"></p>
+    </div>
+    <div>
+      <div class="row"><strong>Weighted reads</strong><span id="treeDelta"></span></div>
+      <div id="treeFees"></div>
+      <p class="muted">Each program attains the lowest possible integer cost within its listed choices. Other schedules can still improve it.</p>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="placementGrid" hidden>
+  <div class="eyebrow">MATCHED STORAGE CHOICES</div>
+  <h2>How much do the two changes save together?</h2>
+  <p>Four tests start from the same 62,036 program. Each keeps the arithmetic order and can change addresses, regroup each sum and reroute or delete existing input copies. Each cell shows the verified minimum for its allowed changes.</p>
+  <div class="policyGrid">
+    <div>
+      <table class="gridCosts">
+        <thead><tr><th scope="col">Input copy times</th><th scope="col">Sums stay put</th><th scope="col">Sums can move</th></tr></thead>
+        <tbody id="placementCells"></tbody>
+      </table>
+      <p class="muted" id="placementDetail"></p>
+    </div>
+    <div>
+      <div id="placementFacts"></div>
+      <p id="placementText"></p>
+      <button type="button" class="outline" id="placementProof">Inspect the proof</button>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="transfers" hidden>
+  <div class="row"><div class="eyebrow">STORAGE TIERS</div><span class="muted" id="transferCount"></span></div>
+  <h2>When does an extra copy pay off?</h2>
+  <p>Moving an unfinished sum can free a cheap address for another value. Each experiment keeps the arithmetic order fixed and prices the whole program again. A smaller total wins.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="transferCase">Experiment</label><select id="transferCase"></select></div>
+      <div id="transferStats"></div>
+      <a id="transferFile" download>Download price certificate ↓</a>
+    </div>
+    <div>
+      <div class="transferCard" id="transferCard"></div>
+      <div class="row" id="transferNav"><button class="outline" aria-label="Previous sum transfer" id="transferPrev">←</button><span class="muted" id="transferIndex"></span><button class="outline" aria-label="Next sum transfer" id="transferNext">→</button></div>
+      <div class="transferFees" id="transferFees"></div>
+      <p class="muted" id="transferNote"></p>
+    </div>
+  </div>
+  <div id="inputEffects" hidden>
+    <h3 id="inputHeading"></h3>
+    <p id="inputSummary"></p>
+    <div class="policyGrid">
+      <div>
+        <div id="inputMaps"></div>
+        <div class="inputLegend"><span class="saved">Cheaper</span><span class="spent">Costlier</span><span class="flat">Same cost</span><span class="wide">New slot with 3+ copies</span></div>
+        <p class="muted">Rows and columns start at zero. Each cell represents one matrix entry. Unchanged schedules appear in gray.</p>
+      </div>
+      <div>
+        <div class="row treeSelect"><label for="inputSelect">Matrix entry</label><select id="inputSelect"></select></div>
+        <div aria-live="polite">
+          <div id="inputCosts"></div>
+          <p id="inputLimit"></p>
+          <div id="inputSchedule"></div>
+        </div>
+        <p class="muted">Each copy follows the indicated number of arithmetic operations. Blue marks a changed copy time.</p>
+        <details><summary>All 16 product reads</summary>
+          <table><thead><tr><th>Operation</th><th>Tier before</th><th>Tier after</th></tr></thead><tbody id="inputReads"></tbody></table>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="coverage" hidden>
+  <div class="row"><div class="eyebrow">TIMING LIMITS</div><span class="muted" id="coverTotal"></span></div>
+  <h2>Can paired moves lower the cost?</h2>
+  <div class="row treeSelect" id="coverSelection"><label for="coverParent">Starting schedule</label><select id="coverParent"></select></div>
+  <p id="coverIntro"></p>
+  <div class="policyGrid">
+    <div>
+      <h3>Choose which pairs to move</h3>
+      <p class="muted" id="coverRange"></p>
+      <div id="coverBits" role="group" aria-label="Move a product and its addition"></div>
+      <div id="coverReadout" aria-live="polite"></div>
+      <div class="row"><a id="coverFile" download>Download price table ↓</a><button type="button" class="outline" id="coverReset">Reset</button></div>
+    </div>
+    <div>
+      <div class="row"><h3 id="coverHeading">All cases</h3><span class="muted" id="coverIndex"></span></div>
+      <div id="coverGrid" role="group" aria-label="Minimum extra cost in each case"></div>
+      <p class="muted">Each square shows how many extra points the case must cost at a minimum. A zero leaves a tie possible. Choose a square to see its switches.<span id="coverExclusions"></span></p>
+    </div>
+  </div>
+  <details id="coverScope"><summary>What does this rule out?</summary>
+    <p id="coverDomain"></p>
+    <p>These bounds apply to one starting schedule. The search can reassign memory, remove input copies, change suppliers, regroup additions and move partial sums between tiers. It keeps each product’s identity and the remaining operation order fixed.</p>
+  </details>
+</div>
+<div class="box panel story" id="displacement" hidden>
+  <div class="row"><div class="eyebrow">INSTRUCTION ORDER</div><span class="muted" id="orderTotal"></span></div>
+  <h2>How far does an instruction need to move?</h2>
+  <p>Every trial starts from the same program in the selected group. Rust can replace copies in the four closest memory cells. It then tries every allowed order that respects dependencies. A second search also regroups live terms of the same output in those cells.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="orderStart">Starting program</label><select id="orderStart"></select></div>
+      <div class="row"><h3>Points saved</h3><span id="orderBest"></span></div>
+      <div id="orderBars" role="group" aria-label="Points saved by allowed displacement"></div>
+      <div id="orderLegend"><span>Fixed inputs to sums</span><span>Regroup sums</span></div>
+      <p class="muted" id="orderHint"></p>
+    </div>
+    <div>
+      <div class="row"><label for="orderRadius">Maximum shift</label><output id="orderValue" for="orderRadius"></output></div>
+      <input id="orderRadius" type="range" min="0" step="1">
+      <div class="compare" id="orderTable" aria-live="polite"></div>
+      <p id="orderSummary" class="muted"></p>
+    </div>
+  </div>
+  <details><summary>What does this test cover?</summary>
+    <p>Remove copies internal to tiers 1 and 2, then measure how many positions each remaining instruction can move earlier or later. Every other tier keeps its original assignment. Transfers between the two selected tiers can happen between instructions and still incur read costs. The two searches start over at every shift limit.</p>
+    <p>Rust groups partial orders with the same remaining instructions and live values, keeping the cheapest path to each state. There is no beam limit here. Every reported result is a physically allocated program checked by the scorer. Other tiers and larger order changes can still yield a lower score.</p>
+  </details>
+</div>
+<div class="box panel story" id="movement" hidden>
+  <div class="row"><div class="eyebrow">EXECUTION TIMES</div><span class="muted" id="movementTotal"></span></div>
+  <h2>Why two promising moves stopped at 61,596</h2>
+  <p>The Rust search ranked time shifts, then tested the top 52 in each group together. Every test also allowed partial sums to change tiers, input copies to change suppliers or disappear, and additions to regroup.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="moveScans" id="moveScans"></div>
+      <p class="muted" id="moveGap"></p>
+      <div id="moveFollow" aria-live="polite" hidden></div>
+      <p class="muted">Each pair is a multiplication and the addition that follows it. At most one shifted multiplication may use each original input.</p>
+    </div>
+    <div>
+      <div class="moveControls" id="moveControls" role="group" aria-label="Move the product and its addition"></div>
+      <div id="moveResult" aria-live="polite"></div>
+      <div id="moveBill" class="transferFees"></div>
+      <a id="moveProof" download>Download the bound for this case ↓</a>
+      <p class="muted">Each of the four cases lets the other 50 pairs move. The bounds apply to these choices on the starting program.</p>
+    </div>
+  </div>
+  <div id="nearMove" hidden>
+    <h3>One copy changes the result</h3>
+    <p>Both programs move product 877 to the same place. In the first program, product 69 and its addition run before copy 153. This leaves a tier 2 slot free for the product.</p>
+    <div class="policyGrid" id="adjacentCases"></div>
+    <p class="muted">Copy numbers refer to instructions in the starting schedule. Each cost matches its lower bound. The remaining 50 pairs have the same choices in both tests.</p>
+  </div>
+</div>
+<div class="box panel story" id="clockStudy" hidden>
+  <div class="row"><div class="eyebrow">EXECUTION ORDER</div><span class="muted" id="clockCount"></span></div>
+  <h2>Which operations are worth moving?</h2>
+  <p>The Rust search ranks moves by their expected savings at current storage prices. Each shortlist then competes for the same memory. A lower bound tells us how much room could remain for improvement.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="clockCase">Experiment</label><select id="clockCase"></select></div>
+      <div id="clockStats"></div>
+      <a id="clockFile" download>Download price certificate ↓</a>
+    </div>
+    <div>
+      <div id="clockModel"></div>
+      <div id="clockChart" hidden>
+        <div class="clockRanks"></div>
+        <div class="row muted"><span>Product 1</span><span>2,048</span><span>4,096</span></div>
+        <div class="row"><button id="clockPrev" class="outline" aria-label="Previous region">←</button><span id="clockInspect"></span><button id="clockNext" class="outline" aria-label="Next region">→</button></div>
+      </div>
+      <p class="muted" id="clockNote"></p>
+      <button class="outline" id="clockProof" hidden>See the equivalent copy test →</button>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="exactStudy" hidden>
+  <div class="row"><div class="eyebrow">RUST SOLVER · EXACT CHECKS</div><span class="muted" id="exactCount"></span></div>
+  <h2>Can the program reach the lower bound?</h2>
+  <p>Prices give a lower bound for one arithmetic schedule and its allowed copy slots. Rust checks whether the inputs and sums can share storage at the target cost. When prices are fractional, the test includes any difference up to the target.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row treeSelect"><label for="exactCase">Cost and target</label><select id="exactCase"></select></div>
+      <div id="exactStats"></div>
+      <div id="exactLinks"></div>
+    </div>
+    <div>
+      <div class="row treeSelect"><strong id="exactTitle"></strong><select id="exactVariant" aria-label="Proof version"><option value="lrat">Full model</option><option value="pruned">After pruning</option></select></div>
+      <div id="exactCheck"></div>
+      <p class="muted" id="exactNote"></p>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="sweeps" hidden>
+  <div class="eyebrow">RUST SOLVER · MATCHED SWEEPS</div>
+  <h2>When do extra copies pay off?</h2>
+  <p>Two searches start at 62,036 and try every 15-instruction window in order. Both can reorder nearby instructions, regroup additions and change storage. One can also add up to two copies per window to make later reads cheaper.</p>
+  <div class="policyGrid">
+    <div>
+      <div class="row"><strong>Reads saved</strong><span id="sweepCount" class="muted"></span></div>
+      <div id="sweepChart" role="img"></div>
+      <input id="sweepStep" type="range" min="0" max="1" value="1" aria-label="Windows tested in each sweep">
+      <div id="sweepResult"></div>
+    </div>
+    <div>
+      <div class="row"><strong>Checks on stronger programs</strong></div>
+      <div id="sweepChecks"></div>
+      <p class="muted">Each check allowed extra copies. Every window finished within the solver limit. These results cover the selected edits and storage options only.</p>
+      <p class="muted">Move the slider to compare the two searches. Each keeps its own improvements, so the same window number can cover different instructions later on.</p>
+    </div>
+  </div>
+</div>
+<div class="box panel story" id="case" hidden><div class="eyebrow">RECORD PATH</div>
+<h2>How two costly branches led to 61,831</h2>
+<p>Both branches came from the same 61,837 program. Each started by spending more reads, then recovered through overlapping rewrites. The search took five compatible sections from three of the repaired programs.</p>
+<div id="casePath"></div>
+<p class="muted">These five sections match all live values and their address tiers. Both checkers verified the complete program. Select a cost to follow that program.</p></div>
+<div class="box panel" id="thresholds" hidden><h2>Which edits should we keep?</h2>
+<p>Starting at 61,831, each arm has four passes with matching window sizes and search limits. Only the first pass differs. The uphill arm allows one additional read per edited region.</p>
+<div id="thresholdTable"></div>
+<p class="muted">Three related starting programs and three seeds per arm. Means describe these trials before recombination. The runs share ancestry.</p></div>
+<div class="box panel" id="cold" hidden><h2>Independent starting program</h2>
+<p>This branch generates a program from the matrix dimensions. It uses the same 8+8 column layout and 5/5/6 row groups as the seed, with separate code to order the work and place the inputs.</p>
+<div id="coldDetails"></div><p class="muted">This follow-up used prior knowledge of the layout. The time spent on each branch differs.</p></div>
+<div class="box panel" id="comparison" hidden><h2>Panel layouts under equal budgets</h2>
+<p class="muted">Each run starts from a verified archive program. The first five passes use 13, 19, 23, 26 and 29 instructions with the same limits for all three layouts.</p>
+<div id="panelTable"></div><p class="muted" id="panelCaption"></p></div>
+<div class="box panel" id="refinement" hidden><h2>Do the layouts stay close?</h2>
+<p>Three more rounds start from pass 10 above. Each round reroutes single inputs and pairs, trades slots with arithmetic, then searches 20, 29, 37 and 46 instructions at a time.</p>
+<div id="refinementTable"></div>
+<p class="muted">Identical seeds and search limits per layout. Each result is one trajectory, with different elapsed times.</p></div>
+<div class="box panel" id="routes" hidden><h2>Reusing inexpensive copies</h2>
+<p>From the same 61,817 program, four approaches move inputs between memory tiers while keeping the arithmetic unchanged.</p>
+<div id="routeTable"></div>
+<p class="muted">Single inputs and pairs use a search over available memory gaps. These experiments used different amounts of compute.</p></div>
+<div class="box panel" id="paired" hidden><h2>Does a step at equal cost help?</h2>
+<p>Two programs at 61,943, one with an extra rewrite at equal cost, received the same four passes. Each window had a limit of 25,000 states.</p>
+<div id="pairs"></div><p class="muted">Three tie-breaking seeds on one pair of starting programs. This comparison tests a single rewrite.</p></div>
+<div class="box panel" id="energy"><h2>Where the energy goes</h2><p class="muted">Each source read costs ⌈√address⌉. Final output reads count too.</p><div id="costs"></div></div>
+<div class="box panel" id="verification"><h2>Verification</h2>
+<p>Two independent symbolic interpreters check all 256 outputs for arbitrary inputs. Only programs that pass both checks and agree on the exact cost can enter the archive.</p>
+<p>The 62,036 seed has a matching exact lower bound for address allocation on its fixed trace. The global optimum is open.</p>
+<div class="actions"><a class="outline" href="/proof/62036.json" download>Seed certificate ↓</a><button class="outline" id="seed">Inspect seed →</button></div>
+</div>
+<div class="box panel" id="proofs" hidden>
+<h2>Can cheaper addresses or different sums help?</h2>
+<p>A zero gap rules out improvements within the scope of each certificate. <b>Fixed</b> covers all address choices. <b>Sums</b> also covers every valid way to regroup additions for each output.</p>
+<p><b>Inputs</b> adds free choice of which existing input copy supplies each multiplication. <b>Relink</b> lets copies change their sources too. <b>Prune</b> allows deletion of copies. <b>Slots</b> also allows new copies at specific times listed in the certificate.</p>
+<p><b>Moves</b> permits transfers between storage tiers in the gaps between operations. The program detail shows which values can move.</p>
+<p class="muted">The arithmetic order and each addition’s output coordinate stay fixed. A different schedule can still win.</p>
+<div id="proofTable"></div>
+<p class="muted" id="proofNote"></p>
+</div>
+<div class="box panel" id="starts"><h2>Starting programs</h2><p class="muted">Replayed comparisons are excluded from new trial counts.</p><div id="refs"></div></div>
+<div class="box panel" id="method"><h2>How the search works</h2>
+<p>Adapted from <a href="https://arxiv.org/abs/2611.19230" target="_blank" rel="noopener">CompoundingKernel ↗</a>. A controller chooses a parent and a direction for each researcher. New designs can start a separate lineage.</p>
+<p>Every correct program stays available, including ones that initially cost more. Earlier verified programs seed this run. The search uses exact read costs in place of hardware timings.</p>
+<p><a href="https://github.com/cybertronai/sutro-problems/blob/main/matmul/README.md#1616-record-history" target="_blank" rel="noopener">Public record history ↗</a></p>
+</div>
+</div>
+</section>
+<footer><span>Sutro · CompoundingKernel study</span><span id="foot">16 × 16 × 16</span></footer>
+</main>
+<dialog id="drawer" aria-label="Program details"><div class="row"><div class="eyebrow">PROGRAM DETAILS</div><button id="close" aria-label="Close">×</button></div><div id="detail"></div></dialog>
+</body></html>

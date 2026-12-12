@@ -1,0 +1,39 @@
+sutro-priced [--parent SHA | --file PATH] [--reference SHA | --reference-file PATH]
+             [--cert PATH] [--out NEW_DIR] [--expect SHA]
+             [--submit] [--brief] [--lane rust_priced]
+
+The default runs a restricted LP on the current best program in the archive.
+Use --file for a fully offline run. A matching price certificate is required.
+
+Choose one search
+  --moves rsw        Pack graph substitutions and tier changes together.
+      r f s          Redirect existing reads, fold captures, split aliases.
+      w d q y        Swap live terms, advance them with d, graft a branch or root.
+      a c m b        Move adds, copies, products, or use time endpoints.
+      h l            Rebuild short addition paths or long capture routes.
+      p j k x        Reroute products, joint additions, split or exchange.
+      i o v          Swap output rows, columns or contracted labels by tile.
+      z t u          Label cycles, arbitrary cells or three labels across tiles.
+      g              Splice parts of --donor SHA,... or --donor-file PATH.
+  --tiers-only       Keep the graph and operation order fixed.
+  --inventory D      Reroute the reduction trees of up to D outputs.
+  --block W          Vary exterior tiers and repair order in W-op blocks.
+  --repair W         Test single edits with a local order and tier search.
+
+Trial controls
+  --first 1 --stop N       One-based half-open range of parent instructions.
+  --rounds 1 --step 0      Advance the range after every pass.
+  --seed 34562             Increase the seed by 17 after every pass.
+  --chain                  Use each result as the parent of the next pass.
+  --focus                  Favor graph substitutions on ties.
+  --neutral                Favor all changes on ties.
+  --seconds 10             Solver time budget, checked between solves.
+  --verbose                Show native solver logs.
+
+Price and search controls
+  --choices 5 --radius 3 --padding 15 --slack 0 --limit 0 --phase 4
+  --integer | --rounding 20 [--polish]
+  --cuts 0 --shift
+  --width 2 --distance 100 --size 2 --keep 24
+  --mask 0 --length 3 --threshold 3 --both --align --aggregate
+  --samples 30000 --loss 0 --flex 0 --nodes 30000 --low 3 --high 32 --retry 3

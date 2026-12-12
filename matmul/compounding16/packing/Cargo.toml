@@ -1,0 +1,23 @@
+[package]
+name = "sutro-pack"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[features]
+default = ["lp"]
+lp = ["dep:highs"]
+
+[dependencies]
+highs = { version = "2.4.0", optional = true }
+serde_json = "1.0.154"
+sutro16 = {path="../rust"}
+sutro-joint = {path="../joint"}
+sutro-copy-search = {path="../copies/rust/solver"}
+
+[profile.release]
+codegen-units = 1
+
+[[bin]]
+name = "leases"
+required-features = ["lp"]

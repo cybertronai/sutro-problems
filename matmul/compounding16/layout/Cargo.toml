@@ -1,0 +1,25 @@
+[package]
+name = "sutro-layout"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "sutro-layout"
+
+[[bin]]
+name = "drift"
+path = "src/bin/drift.rs"
+required-features = ["repair"]
+
+[dependencies]
+sutro-fragment = { path = "../fragment", optional = true }
+sutro-windows = { path = "../windows/rust", optional = true }
+sutro16 = { path = "../rust" }
+serde_json = "1.0.154"
+sutro-copy-search = { path = "../copies/rust/solver" }
+sutro-joint = { path = "../joint" }
+sutro-pack = { path = "../packing", default-features = false }
+highs = { version = "2.4.0", optional = true }
+
+[features]
+repair = ["dep:sutro-windows", "dep:sutro-fragment"]
+reprice = ["dep:highs"]

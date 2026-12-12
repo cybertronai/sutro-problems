@@ -1,0 +1,18 @@
+[package]
+name = "sutro-schedule16"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sutro16 = { path = "../../rust" }
+sutro-copy-search = { path = "../../copies/rust/solver" }
+sutro-windows = { path = "../../windows/rust", optional = true }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = false
+
+[features]
+repair = ["dep:sutro-windows"]

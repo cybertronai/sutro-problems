@@ -1,0 +1,16 @@
+[package]
+name = "sutro-order"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+flate2 = "1.1"
+sutro-pack = {path="../packing", default-features=false}
+cadical = "0.1.16"
+sutro16 = {path="../rust"}
+serde_json = "1.0.154"
+sutro-copy-search = {path="../copies/rust/solver"}
+
+[profile.release]
+codegen-units = 1

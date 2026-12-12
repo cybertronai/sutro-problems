@@ -1,0 +1,15 @@
+[package]
+name = "sutro16"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+flate2 = "1.1"
+rusqlite = "0.37"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
