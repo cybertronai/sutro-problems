@@ -37,6 +37,17 @@ less time. The five first predictions give 849 and 828 errors in 50,000
 queries respectively. This is a small in-process diagnostic. It cannot
 establish a speed ratio on an A100. [All timings and hashes](evidence/paired/result.json)
 
+### Replay on the same five inputs
+
+I ran the documented [paired replay](evidence/paired-replay/result.json)
+in a new process after the initial submission. All five input hashes and
+all 25 candidate prediction hashes matched the initial run. The reference
+was repeatable within each process but its prediction hashes changed across
+processes on all five inputs (replay errors 1.87%, 1.63%, 1.63%, 1.77% and
+1.73%). The cause is unknown. Medians in this replay were 190.575 ms for
+the reference and 109.971 ms for the candidate (1.733×). Neither the
+learner nor the paired driver changed. This replay adds no fresh draws.
+
 ## Fresh worker runs
 
 WSL2, RTX 5070 Ti, PyTorch 2.11.0+cu128, Triton 3.6.0, local user without

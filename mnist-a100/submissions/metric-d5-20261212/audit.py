@@ -16,7 +16,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(source, path, scorer_records):
+def check(source, path, scorer_records, *, replay=False):
     original = ROOT / "submissions/wd-ladder-w480-s240-d5-20261025/submission.py"
     freeze, seeds, result = [
         json.loads((path / f"{k}.json").read_text()) for k in ("freeze", "seeds", "result")
@@ -24,7 +24,7 @@ def check(source, path, scorer_records):
     assert freeze["scorer"] == digest(ROOT / "mnist.py")
     assert freeze["sources"] == result["entrants"]
     assert freeze["script"] == digest(HERE / "compare.py")
-    assert not seeds["replay"] and freeze["repeats"] == 5
+    assert seeds["replay"] == replay and freeze["repeats"] == 5
     assert freeze["sources"]["proposed"]["function"] == "metric_d5"
     assert freeze["sources"]["record"]["function"] == "ladder_kernel"
     for name, file in [("proposed", source), ("record", original)]:
@@ -79,8 +79,9 @@ def check(source, path, scorer_records):
                     print(
                         f"call {i} ({c.dataset}) event {c.ms:.6f} ms, parent {c.parent_ms:.6f} ms"
                     )
-    print(f"Unmodified local D5 scorer: {passed}/{len(scorer_records)} passed")
-    return passed
+    if scorer_records:
+        print(f"Unmodified local D5 scorer: {passed}/{len(scorer_records)} passed")
+    return passed, result
 
 
 def cross_checks():
@@ -111,10 +112,22 @@ def cross_checks():
 
 
 if __name__ == "__main__":
-    passed = check(
+    passed, first = check(
         HERE / "submission.py",
         HERE / "evidence/paired",
         [HERE / f"evidence/local-{i}.json" for i in range(1, 4)],
     )
     assert passed == 2
     cross_checks()
+    _, replay = check(HERE / "submission.py", HERE / "evidence/paired-replay", [], replay=True)
+    assert first["ended_at"] < replay["started_at"]
+    assert first["gpu"] == replay["gpu"] and first["torch"] == replay["torch"]
+    changed = 0
+    for a, b in zip(first["draws"], replay["draws"]):
+        assert a["seed"] == b["seed"] and a["input_sha256"] == b["input_sha256"]
+        assert a["proposed"]["hashes"] == b["proposed"]["hashes"]
+        assert a["proposed"]["errors"] == b["proposed"]["errors"]
+        changed += a["record"]["hashes"] != b["record"]["hashes"]
+    print(
+        f"Replay: candidate predictions matched on 5/5 inputs, reference changed on {changed}/5"
+    )
