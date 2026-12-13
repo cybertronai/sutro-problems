@@ -1,0 +1,33 @@
+{
+  "pr": 156,
+  "reviewed_head": "09f7e3a173f8939f3085c085821c66eae210f276",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "status": "PASS",
+  "review_scope": "Both generators and audit helpers were read in full. Each PR adds one generator, an audit helper and JSON, the frozen IR files, and an author report. The only edit to an existing file updates the relevant leaderboard rows. No scorer edits.",
+  "source": "The grouped circuit limits the first 11 pivots to specific six-row banks and attempts eight full-width pivots. It evaluates 79 subsets including the empty set. It validates the last weight match against unused equations, so a later inconsistent match may displace the correct mask and produce zero.",
+  "credits": "#150 odd-weight projection, #151 packing, predicates, builder and allocator, #155 unused-row checks credited. The runtime helper is present in the pinned base.",
+  "author_audit": {
+    "command": "python -B submissions/syndrome40_audit.py",
+    "directory": "sparse-parity",
+    "python": "3.13.11",
+    "numpy": "2.5.4",
+    "network": "denied",
+    "returncode": 0,
+    "output": "All checks match the audit.",
+    "suite_keys": [
+      "mask-dev",
+      "cyanseek-mask32-syndrome40-20261212-a",
+      "cyanseek-mask32-syndrome40-20261212-b"
+    ],
+    "cases_per_program": 5120,
+    "sha256": {
+      "syndrome40.audit.json": "dfcb938d185348a9284a567f36bbba43a251677f0089c25ff125c95240129595",
+      "syndrome40.ir": "dcdcf422df3eb4917d5e3a26285c6cbf3797c10df16fdb573f5a66a669bb0f50",
+      "syndrome40.py": "32246e6fbd0c1637612e8b1bc8b15941ca164b07a8a1ba3c91a9a9b3503831f5",
+      "syndrome40_audit.py": "89bf46d1046b84013023019e2340846283a8385b81f78718860d445ab18f9503"
+    }
+  },
+  "independent_replay": "python -B verify.py 156 /path/to/sparse-parity",
+  "verifier_sha256": "be10e02448115d18d49db766497d2b753cb3fc2d325975dbafdd3de46d1f7b7e",
+  "interpretation": "Static cost in the v3 read model. The published records use the deterministic development suite. Each held-out count is sample-specific. Author selection chronology cannot be inferred from a single submission commit."
+}

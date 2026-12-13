@@ -1,5 +1,28 @@
 # D4 · Shared gradient metrics and two tangent students
 
+## Independent A100 verification, December 12
+
+**15.342 ms per call** across three passing sandboxed Modal A100-80GB runs
+(median). Energy above idle was **1,366.623 mJ per call** (median).
+The previous D4 record, [#142](../hybrid-walk-220-d4-20261101/README.md), took 22.070 ms.
+These medians come from separate groups of machines and random draws.
+
+| Run | MNIST correct / 110,000 | Labels above cutoff | Holdout accuracy | Ranked ms | mJ above idle |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [1](evidence/reviewer-20261212/run-1.json) | 107,651 | +181 | fashion 88.23% | 14.564 | 1,493.571 |
+| [2](evidence/reviewer-20261212/run-2.json) | 107,676 | +206 | kmnist 97.00% | 15.342 | 1,301.184 |
+| [3](evidence/reviewer-20261212/run-3.json) | 107,649 | +179 | kmnist 96.62% | 15.426 | 1,366.623 |
+
+PR #157 ran unchanged at `108498d104cbd29ec4c971864b9f1a679bcd237e` under Torch 2.12.
+Each run used 11 MNIST and four holdout calls in fresh workers. All three
+original runs are included. We checked the saved calls and energy windows
+against the canonical scorer and independently recomputed the results.
+The author’s single RTX scorer run passed. The RTX measurements are separate from the A100 ranking.
+
+[Verification and replay instructions](evidence/reviewer-20261212/README.md)
+
+## Original author report
+
 [@cyanseek](https://github.com/cyanseek) · [submission.py](submission.py) · entry point `metric_d4`
 · 18,292 bytes · SHA-256 `bd8f5bfbfc001e17976faa16f2ba18e7b83d0791173e93cf5b5434f922c18ab9`
 

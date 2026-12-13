@@ -62,3 +62,9 @@ python3 submissions/projected_bands_audit.py
 ```
 
 The audit calls the repository's `evaluate_mask`, checks static cost with both compilers and recounts charged reads including the output cells. It also exercises two constructed unique solutions and an inconsistent system with both interpreters. The [machine-readable audit](projected_bands.audit.json) includes suite keys, input and target hashes, IR hashes, and one exact-recovery bit per case (least-significant bit first within each byte).
+
+## Independent verification, December 12
+
+The submitted program and generator passed the [reviewer checks](reviewer-20261212/pr155/verification.json).
+See the [additional recovery results and replay instructions](reviewer-20261212/README.md)
+for the three new suites and the scope of the development record.

@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "pr": 158,
+  "reviewed_head": "ec7690bcef051432167a0d93ac776a6ecebd63f8",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "source_sha256": "401dd4e02a750ee9967ee4bba04ecc914a6bab0f44983f4c89a2449df9b17ad5",
+  "source_bytes": 18613,
+  "function": "metric_d5",
+  "difficulty": 5,
+  "scorer_sha256": "1bc6d8d96a776565bc70f3ccdb91be7de57187d4495b2b0437fac98f5e120064",
+  "scope": "Manual source review of the submitted Torch/Triton learner and auxiliary scripts for fixed 10,000 train + 10,000 query inputs. Author records are reported separately. Qualification depends on independent sandboxed A100 runs.",
+  "changed_files_verified_against_git": 15,
+  "source_limit_bytes": 20480,
+  "review_flags": [
+    "embedded weights? 564 numeric literals",
+    "18,613 bytes, close to the 20,480-byte limit"
+  ],
+  "check_source": "PASS",
+  "imports": [
+    "math",
+    "torch",
+    "torch.nn.functional",
+    "triton",
+    "triton.language"
+  ],
+  "release_and_scope": "Only the three released tensors reach the learner. Test predictions supply pseudo-labels. No test truth, pool, pretrained weights, external I/O, custom FFI, timers, scorer hooks, decoding or dynamic Python execution found in the learner. Compact source is checked in directly. There is no separate generated or minified variant to validate.",
+  "auxiliary_files": "The comparison driver loads both entrants in one process and scores predictions against truth outside the learners. The author audit inspects saved evidence only. Neither participates in official scoring.",
+  "author_audit_sha256": "0b80e61bddc772d2cbd470340e22558e77ca24b0fdd6c64d7e8b2e93c987c2f0",
+  "blockers": [],
+  "flags_resolved": "The 564 numeric literals specify layer sizes, kernel masks, schedules, analytic decoder initialization and hyperparameters. The 1,065,353,216 loss initializer is the float32 bit pattern for one.",
+  "learner": "Two RFM fits and one channel-major Ladder. All 220 training steps execute on each call. Nested regularized 20- and 48-neighbor fits use leading blocks of one Cholesky factor.",
+  "bounds": [
+    "The 64-column padded RBF tiles mask the last partial row and column at 10,000. The 3,072-row first fit tiles exactly. The tangent lookup clamps excess class ranks to 1,535. Local inference uses capped 2,176-row buckets and padded sentinel 20,000.",
+    "1,024 labeled and 2,048 denoising rows tile exactly in 32-row preparation and 512-row normalization blocks. Negative lateral offsets are masked. Noise indices wrap within 4,194,304 entries. Only the labeled 1,024 samples update the 10,000-entry timestamped loss table. Their subset indices are modulo 10,000. The underlying low-word view has two float32 lanes per int64 loss.",
+    "The decoder computes 17 parameter gradients per channel. All weight-gradient products on the side stream hold their operands live and rejoin before the bounded optimizer kernel. Schedule and row buffers cover 220 steps."
+  ],
+  "state": "All three releases are copied, then a preparation graph refits the teacher. Per-call seed 11 resets weights, optimizer moments, step, loss table, row samples and noise. Forty-four five-update replays precede the readout. The returned labels are cloned.",
+  "lineage": "Credits include the original Ladder, #143, #140, #129, #135, #139, tangent jitter, recursive feature learning, #152–153, HKNN and the author’s #157. The report explicitly identifies #135 as @sjbaebae’s contribution."
+}

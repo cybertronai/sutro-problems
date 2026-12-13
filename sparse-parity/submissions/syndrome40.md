@@ -42,3 +42,9 @@ python3 submissions/syndrome40_audit.py
 ```
 
 IR SHA-256 (LF, including the final newline) is `dcdcf422df3eb4917d5e3a26285c6cbf3797c10df16fdb573f5a66a669bb0f50`.
+
+## Independent verification, December 12
+
+The submitted program and generator passed the [reviewer checks](reviewer-20261212/pr156/verification.json).
+See the [additional recovery results and replay instructions](reviewer-20261212/README.md)
+for the three new suites and the scope of the development record.

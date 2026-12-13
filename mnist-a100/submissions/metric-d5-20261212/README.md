@@ -1,5 +1,28 @@
 # D5 · A channel-major Ladder with two neighbourhood sizes
 
+## Independent A100 verification, December 12
+
+**117.942 ms per call** across three passing sandboxed Modal A100-80GB runs
+(median). Energy above idle was **17,046.349 mJ per call** (median).
+The previous D5 record, [#143](../wd-ladder-w480-s240-d5-20261025/README.md), took 226.862 ms.
+These medians come from separate groups of machines and random draws.
+
+| Run | MNIST correct / 110,000 | Labels above cutoff | Holdout accuracy | Ranked ms | mJ above idle |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [1](evidence/reviewer-20261212/run-1.json) | 108,184 | +274 | fashion 88.94% | 118.002 | 18,753.622 |
+| [2](evidence/reviewer-20261212/run-2.json) | 108,265 | +355 | kmnist 97.61% | 117.872 | 17,034.048 |
+| [3](evidence/reviewer-20261212/run-3.json) | 108,172 | +262 | kmnist 97.54% | 117.942 | 17,046.349 |
+
+PR #158 ran unchanged at `ec7690bcef051432167a0d93ac776a6ecebd63f8` under Torch 2.12.
+Each run used 11 MNIST and four holdout calls in fresh workers. All three
+original runs are included. We checked the saved calls and energy windows
+against the canonical scorer and independently recomputed the results.
+One of the author’s three RTX scorer runs failed a timing check. All three local outcomes remain below. The RTX measurements are separate from the A100 ranking.
+
+[Verification and replay instructions](evidence/reviewer-20261212/README.md)
+
+## Original author report
+
 [Source](submission.py) by [@cyanseek](https://github.com/cyanseek). The entry point is `metric_d5`.
 The source is 18,613 bytes, SHA-256
 `401dd4e02a750ee9967ee4bba04ecc914a6bab0f44983f4c89a2449df9b17ad5`.

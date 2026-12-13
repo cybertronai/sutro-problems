@@ -63,3 +63,9 @@ for row in audit["suites"]:
     print(row["suite_key"], r)
 PY
 ```
+
+## Independent verification, December 12
+
+The submitted program and generator passed the [reviewer checks](reviewer-20261212/pr161/verification.json).
+See the [additional recovery results and replay instructions](reviewer-20261212/README.md)
+for the three new suites and the scope of the development record.
