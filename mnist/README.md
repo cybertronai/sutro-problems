@@ -87,12 +87,14 @@ PCA-QDA uses the corrected A100 measurement: **174 mJ above idle**; see its [ene
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-16 | 98.12% ± 0.15 pp (A100); 98.11% ± 0.14 pp (grid) | 65,000 | 260 | 1,500 | 1.2 × 10⁷ | [512-filter CG pair](submissions/medium-cg-pair-20260916/README.md) |
+| 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
 
 ## MNIST-medium — 12% error target
 
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-14 | 89.28% ± 0.36 pp | 1,000 | 39 | — | — | [Reversible MLP, smaller workspace (12% error target)](submissions/rev88-20260914/cache-audit/README.md) |
+| 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
 
 ## MNIST-original — 1% test error target
 
