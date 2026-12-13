@@ -19,6 +19,7 @@ accuracy — the secret recovery rate, i.e. the fraction of instances where all
 
 | Date       | Cost       | Submission | Contributors | Description |
 | -          | -:         | -          | -            | -           |
+| 2026-12-11 | 41,493 | [ir](submissions/projected_bands20_mask32.ir), [report](submissions/projected_bands.md), [py](submissions/projected_bands.py), [audit](submissions/projected_bands.audit.json) | [@cyanseek](https://github.com/cyanseek) | 26 projected features, 16-column pivot panel, weight-2 tail with syndrome check ★ best |
 | 2026-09-02 | 86,753 | [ir](submissions/packedstatic20_mask32.ir), [py](packed_sparse_parity.py), [audit](submissions/packed_static20_audit.json) | [@b0nce](https://github.com/b0nce) | `generate_packed_static20()` (packed static information set) |
 | 2026-09-01 | 135,348 | [ir](submissions/packedscan1_mask32.ir), [report](submissions/packedscan1_mask32.md), [py](packed_sparse_parity.py) | [@jurajselep](https://github.com/jurajselep) | `generate_packed_scan(1)` (packed-column scan + SSA layout) |
 | 2026-08-31 | 151,117 | [ir](submissions/packedsis_pcap2_mask32.ir), [report](submissions/packedsis_pcap2_mask32.md), [py](submissions/packedsis.py) | [@npow](https://github.com/npow) | `generate_packed_sis(cap=2, seed=13, g2=8)` (packed SIS, partial cap-2 walk, exhaustive information-set tuning) |
@@ -44,7 +45,8 @@ accuracy — the secret recovery rate, i.e. the fraction of instances where all
 
 | Date       | Cost       | Submission | Contributors | Description |
 | -          | -:         | -          | -            | -           |
-| 2026-09-01 | 149,665 | [ir](submissions/packedfrontier60_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 19 audited weight-3 states + compact flow + reversed 2-opt walk ★ best |
+| 2026-12-11 | 79,849 | [ir](submissions/projected_bands60_mask32.ir), [report](submissions/projected_bands.md), [py](submissions/projected_bands.py), [audit](submissions/projected_bands.audit.json) | [@cyanseek](https://github.com/cyanseek) | 20-column pivot panel, last two free columns, weight-3 search with tail cap 2 ★ best |
+| 2026-09-01 | 149,665 | [ir](submissions/packedfrontier60_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 19 audited weight-3 states + compact flow + reversed 2-opt walk |
 | 2026-09-02 | 176,331 | [ir](submissions/packedroute60_mask32.ir), [py](packed_sparse_parity.py) | [@b0nce](https://github.com/b0nce) | `generate_packed_route60()` (cap-3 Gray prefix) |
 | 2026-09-01 | 200,937 | [ir](submissions/packedscan3_mask32.ir), [report](submissions/packedscan3_mask32.md), [py](packed_sparse_parity.py) | [@jurajselep](https://github.com/jurajselep) | `generate_packed_scan(3)` (packed-column scan + SSA layout) |
 | 2026-08-31 | 284,049 | [ir](submissions/packedsis_cap3_s13_mask32.ir), [report](submissions/packedsis_pcap2_mask32.md), [py](submissions/packedsis.py) | [@npow](https://github.com/npow) | `generate_packed_sis(cap=3, seed=13)` (bit-packed SIS walk, full cap-3, tuned seed) |
@@ -57,7 +59,8 @@ accuracy — the secret recovery rate, i.e. the fraction of instances where all
 
 | Date       | Cost       | Submission | Contributors | Description |
 | -          | -:         | -          | -            | -           |
-| 2026-09-01 | 182,744 | [ir](submissions/packedfrontier80_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 269 audited weight-3 states + compact flow + reversed 2-opt walk ★ best |
+| 2026-12-11 | 105,209 | [ir](submissions/projected_bands80_mask32.ir), [report](submissions/projected_bands.md), [py](submissions/projected_bands.py), [audit](submissions/projected_bands.audit.json) | [@cyanseek](https://github.com/cyanseek) | 21-column pivot panel, last three free columns, weight-3 search with syndrome check ★ best |
+| 2026-09-01 | 182,744 | [ir](submissions/packedfrontier80_mask32.ir), [report](submissions/packed_frontier.md), [py](submissions/packed_frontier.py) | [@npow](https://github.com/npow) | 269 audited weight-3 states + compact flow + reversed 2-opt walk |
 | 2026-09-02 | 196,139 | [ir](submissions/packedroute80_mask32.ir), [py](packed_sparse_parity.py) | [@b0nce](https://github.com/b0nce) | `generate_packed_route80()` (cap-3 Gray prefix) |
 | 2026-09-01 | 200,937 | [ir](submissions/packedscan3_mask32.ir), [report](submissions/packedscan3_mask32.md), [py](packed_sparse_parity.py) | [@jurajselep](https://github.com/jurajselep) | `generate_packed_scan(3)` (packed-column scan + SSA layout) |
 | 2026-08-31 | 493,193 | [ir](submissions/septwalk_wcap3_mask32.ir), [report](submissions/septwalk_wcap3_mask32.md), [py](submissions/septwalk.py) | [@npow](https://github.com/npow) | `generate_staged(weight_cap=3)` (septet-packed dynamic RREF + row-coordinate walk) |
