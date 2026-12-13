@@ -79,6 +79,7 @@ publicly committed beacon evaluation.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-11 | 96.41% ± 0.13 pp | 290,000 | 9,300 | 440 | 3.7 × 10⁶ | [512-unit MLP (96% target)](submissions/medium96-grid-20260912/README.md) |
 | 2026-09-15 | 95.57% ± 0.17 pp | 174 | 3.3 | 0.19 | 2.0 × 10³ | [PCA-QDA](submissions/medium-pca-qda-20260915/README.md) |
+| 2026-12-13 | 96.01% ± 0.25 pp | — | — | 0.080 | 870 | [Oculus 31](submissions/oculus31/README.md) |
 
 PCA-QDA uses the corrected A100 measurement: **174 mJ above idle**; see its [energy audit and rerun instructions](submissions/medium-pca-qda-20260915/energy-audit/README.md).
 
