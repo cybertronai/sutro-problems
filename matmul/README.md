@@ -77,6 +77,7 @@ rejected, which admits the usual bilinear matmul algorithms.
 | 2026-09-15 |  63,354 | [ir](submissions/best_63354.ir), [py](submissions/best_63354.py) | [@jurajselep](https://github.com/jurajselep) | exact block reordering + joint reduction-tree and storage allocation |
 | 2026-09-18 |  63,350 | [ir](submissions/best_63350.ir), [report](submissions/best_63350.md), [py](submissions/best_63350.py) | [@jurajselep](https://github.com/jurajselep) | joint reduction-tree/storage repair + redundant-copy elimination |
 | 2026-09-18 |  63,290 | [ir](submissions/best_63290.ir), [report](submissions/best_63290.md), [py](submissions/best_63290.py) | [@jurajselep](https://github.com/jurajselep) | structural schedule search + six local sum reassociations (frozen-artifact verifier) |
-| 2026-10-18 | 63,026 | [ir](submissions/best_63026.ir), [report](submissions/best_63026.md), [py](submissions/best_63026.py) | [@sigkillme0](https://github.com/sigkillme0) | reduced weighted read cost ★ best |
+| 2026-10-18 | 63,026 | [ir](submissions/best_63026.ir), [report](submissions/best_63026.md), [py](submissions/best_63026.py) | [@sigkillme0](https://github.com/sigkillme0) | reduced weighted read cost |
+| 2026-12-12 | 61,565 | [ir](submissions/best_61565.ir), [report](submissions/best_61565.md), [py](submissions/best_61565.py) | [@jurajselep](https://github.com/jurajselep) | product reordering and storage reuse for copies and partial sums ★ best |
 
 [access_distance](doc/access_distance/) — read-distance histograms for the plotted submission set.

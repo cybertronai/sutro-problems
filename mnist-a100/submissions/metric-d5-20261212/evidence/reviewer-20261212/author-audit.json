@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "pr": 158,
+  "reviewed_head": "ec7690bcef051432167a0d93ac776a6ecebd63f8",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "source_sha256": "401dd4e02a750ee9967ee4bba04ecc914a6bab0f44983f4c89a2449df9b17ad5",
+  "source_bytes": 18613,
+  "function": "metric_d5",
+  "difficulty": 5,
+  "scorer_sha256": "1bc6d8d96a776565bc70f3ccdb91be7de57187d4495b2b0437fac98f5e120064",
+  "scope": "Internal consistency of submitted RTX evidence. The trusted main scorer was imported on CPU and applied to saved calls. Neither learner nor comparison driver was imported. Reported hashes and timestamps do not independently prove GPU execution, label correctness, original draw generation or prospective freezing.",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.11.0+cu128",
+  "sandboxed": false,
+  "energy": false,
+  "local_cli_runs": 3,
+  "local_cli_passed": 2,
+  "cli_records": [
+    {
+      "name": "incumbent-local.json",
+      "kind": "record",
+      "mnist_correct_of_110000": 108215,
+      "margin_labels": 305,
+      "worst_draw_correct_of_10000": 9822,
+      "holdout": "fashion",
+      "holdout_correct_of_40000": 35565,
+      "ranked_ms": null,
+      "problems": [
+        "call 11 (mnist): the method reported 190.903 ms but the scorer measured 175.359 ms beyond the protocol's own cost"
+      ]
+    },
+    {
+      "name": "local-1.json",
+      "kind": "proposed",
+      "mnist_correct_of_110000": 108112,
+      "margin_labels": 202,
+      "worst_draw_correct_of_10000": 9811,
+      "holdout": "fashion",
+      "holdout_correct_of_40000": 35656,
+      "ranked_ms": null,
+      "problems": [
+        "call 5 (fashion): the method reported 104.442 ms but the scorer measured 98.083 ms beyond the protocol's own cost"
+      ]
+    },
+    {
+      "name": "local-2.json",
+      "kind": "proposed",
+      "mnist_correct_of_110000": 108116,
+      "margin_labels": 206,
+      "worst_draw_correct_of_10000": 9811,
+      "holdout": "kmnist",
+      "holdout_correct_of_40000": 39007,
+      "ranked_ms": 113.47650456608176,
+      "problems": []
+    },
+    {
+      "name": "local-3.json",
+      "kind": "proposed",
+      "mnist_correct_of_110000": 108101,
+      "margin_labels": 191,
+      "worst_draw_correct_of_10000": 9812,
+      "holdout": "kmnist",
+      "holdout_correct_of_40000": 38970,
+      "ranked_ms": 114.93152756828117,
+      "problems": []
+    }
+  ],
+  "local_pair_groups": {
+    "paired": {
+      "proposed": {
+        "first_prediction_errors_of_50000": 828,
+        "median_of_25_ms": 109.51248168945312,
+        "mean_of_25_ms": 108.42873016357422,
+        "draws_in_band": 5
+      },
+      "record": {
+        "first_prediction_errors_of_50000": 849,
+        "median_of_25_ms": 191.7733154296875,
+        "mean_of_25_ms": 190.61211181640624,
+        "draws_in_band": 5
+      },
+      "incumbent_over_proposed_median_time": 1.7511548681136015
+    },
+    "paired-replay": {
+      "proposed": {
+        "first_prediction_errors_of_50000": 828,
+        "median_of_25_ms": 109.97074890136719,
+        "mean_of_25_ms": 108.88736602783203,
+        "draws_in_band": 5
+      },
+      "record": {
+        "first_prediction_errors_of_50000": 863,
+        "median_of_25_ms": 190.57542419433594,
+        "mean_of_25_ms": 190.5576641845703,
+        "draws_in_band": 5
+      },
+      "incumbent_over_proposed_median_time": 1.7329646846841347
+    }
+  },
+  "incumbent": {
+    "function": "ladder_kernel",
+    "bytes": 20461,
+    "sha256": "132a5e02097ae2d8a776d0e5dd9706bb935a3d5a39ae27ffe025e299511f7b44",
+    "review_flags": [
+      "embedded weights? 531 numeric literals",
+      "20,461 bytes, close to the 20,480-byte limit"
+    ]
+  },
+  "comparison_script_sha256": "5c61e394f40592231dfbaf74f08eff2df93379fd4107ce131c6cb531620b82cb",
+  "paired_scope": "Five distinct input hashes per group, five timing repetitions each, first predictions counted. Source and harness hashes, submitted freeze and seed order, summary arithmetic and canonical CLI verdicts agree.",
+  "limitations": "One of three candidate CLI runs and the extra incumbent CLI run failed timing despite passing accuracy. The scalar API log is consistent but has no individual label counts and was excluded from that group. Replay repeats the five paired inputs. All 25 candidate hashes match across processes. Incumbent hashes differ on all five inputs, cause unknown.",
+  "blockers": []
+}

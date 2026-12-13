@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "pr": 157,
+  "reviewed_head": "108498d104cbd29ec4c971864b9f1a679bcd237e",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "source_sha256": "bd8f5bfbfc001e17976faa16f2ba18e7b83d0791173e93cf5b5434f922c18ab9",
+  "source_bytes": 18292,
+  "function": "metric_d4",
+  "difficulty": 4,
+  "scorer_sha256": "1bc6d8d96a776565bc70f3ccdb91be7de57187d4495b2b0437fac98f5e120064",
+  "scope": "Internal consistency of submitted RTX evidence. The trusted main scorer was imported on CPU and applied to saved calls. Neither learner nor comparison driver was imported. Reported hashes and timestamps do not independently prove GPU execution, label correctness, original draw generation or prospective freezing.",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch": "2.11.0+cu128",
+  "sandboxed": false,
+  "energy": false,
+  "local_cli_runs": 1,
+  "local_cli_passed": 1,
+  "cli_records": [
+    {
+      "name": "local-score.json",
+      "kind": "proposed",
+      "mnist_correct_of_110000": 107686,
+      "margin_labels": 216,
+      "worst_draw_correct_of_10000": 9771,
+      "holdout": "fashion",
+      "holdout_correct_of_40000": 35416,
+      "ranked_ms": 9.481206790575419,
+      "problems": []
+    }
+  ],
+  "local_pair_groups": {
+    "paired": {
+      "proposed": {
+        "first_prediction_errors_of_50000": 1049,
+        "median_of_25_ms": 7.536736011505127,
+        "mean_of_25_ms": 7.526909446716308,
+        "draws_in_band": 5
+      },
+      "record": {
+        "first_prediction_errors_of_50000": 1024,
+        "median_of_25_ms": 14.596480369567871,
+        "mean_of_25_ms": 14.537046966552735,
+        "draws_in_band": 5
+      },
+      "incumbent_over_proposed_median_time": 1.9367111103912573
+    }
+  },
+  "incumbent": {
+    "function": "hybrid_d4",
+    "bytes": 20429,
+    "sha256": "02755ca6031242b0ef29ded5ba2f4f78ee7e592e120694edb3a4d2ed65f9d010",
+    "review_flags": [
+      "embedded weights? 417 numeric literals",
+      "20,429 bytes, close to the 20,480-byte limit"
+    ]
+  },
+  "comparison_script_sha256": "bde0f86034a2206ed0661385e5398690ad14ca3ac6d022ef401cfd0187aacee5",
+  "paired_scope": "Five distinct input hashes per group, five timing repetitions each, first predictions counted. Source and harness hashes, submitted freeze and seed order, summary arithmetic and canonical CLI verdicts agree.",
+  "limitations": "Initial comparison stopped before saving a result per author. The recorded harness hashes differ by the stated NumPy import and use the same five seeds. Repeated prediction hashes can vary on D4. Development split claims have no per-call records here.",
+  "blockers": []
+}

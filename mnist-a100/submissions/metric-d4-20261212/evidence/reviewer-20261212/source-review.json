@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "pr": 157,
+  "reviewed_head": "108498d104cbd29ec4c971864b9f1a679bcd237e",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "source_sha256": "bd8f5bfbfc001e17976faa16f2ba18e7b83d0791173e93cf5b5434f922c18ab9",
+  "source_bytes": 18292,
+  "function": "metric_d4",
+  "difficulty": 4,
+  "scorer_sha256": "1bc6d8d96a776565bc70f3ccdb91be7de57187d4495b2b0437fac98f5e120064",
+  "scope": "Manual source review of the submitted Torch/Triton learner and auxiliary scripts for fixed 10,000 train + 10,000 query inputs. Author records are reported separately. Qualification depends on independent sandboxed A100 runs.",
+  "changed_files_verified_against_git": 10,
+  "source_limit_bytes": 20480,
+  "review_flags": [
+    "embedded weights? 465 numeric literals",
+    "18,292 bytes, close to the 20,480-byte limit"
+  ],
+  "check_source": "PASS",
+  "imports": [
+    "math",
+    "torch",
+    "torch.nn.functional",
+    "triton",
+    "triton.language"
+  ],
+  "release_and_scope": "Only the three released tensors reach the learner. Test predictions supply pseudo-labels. No test truth, pool, pretrained weights, external I/O, custom FFI, timers, scorer hooks, decoding or dynamic Python execution found in the learner. Compact source is checked in directly. There is no separate generated or minified variant to validate.",
+  "auxiliary_files": "The comparison driver loads both entrants in one process and scores predictions against truth outside the learners. The author audit inspects saved evidence only. Neither participates in official scoring.",
+  "author_audit_sha256": "7b51840acbcd70b9e83219da7c4789180a08d80f1995bb2787c8b6616224e83f",
+  "blockers": [],
+  "flags_resolved": "The 465 numeric literals specify analytic formulas, dimensions, schedules, kernel indexing and hyperparameters. No stored observation table or model parameters found.",
+  "learner": "Fisher and RBF teacher with a 3,456-row compressed fit, shared gradient moments, two width-128 tangent students, then a second local correction. All 130 updates execute on every graph replay.",
+  "bounds": [
+    "3,296 hard rows plus 160 centroids are exactly 54 tiles of 64 rows. Their 61 columns are padded to 64. The RBF kernel covers the full square matrix.",
+    "10 class buckets of 2,176 rows use sentinel 20,000 backed by a padded row. Nearest-neighbor keys are zero or contain a valid bucket offset below 2,176. The first 2,176 rows per class are used, with self fallback for omitted or invalid rows in the tangent table.",
+    "Each student has 2,048 rows in 16-row blocks. The row walk samples modulo 10,000 in the appropriate half. Targets are masked to 10 lanes out of 16. Four 512-row partials cover all dense gradient tiles, followed by a bounded update of 53,248 scalar parameters."
+  ],
+  "state": "Each call copies all three inputs and replays a graph that recomputes the teacher, target and tangent buffers, reinitializes weights and both Adam moments and runs 13 ten-update chunks. The returned labels are cloned. Random draws are refreshed on replay.",
+  "lineage": "The source and report credit #142, #140 and earlier Fisher, kernel PCG, tangent-jitter, zero-head and HKNN work including #125 and #152–153. The two-student design and gradient-based metric reuse differ from #142."
+}

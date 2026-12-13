@@ -1,0 +1,130 @@
+{
+  "pr": 156,
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "reviewed_head": "09f7e3a173f8939f3085c085821c66eae210f276",
+  "generator_sha256": "32246e6fbd0c1637612e8b1bc8b15941ca164b07a8a1ba3c91a9a9b3503831f5",
+  "scorer_sha256": "b033d43118bfe2efa1ad7641665c548d7c83efea42f266cab17e966d785f2019",
+  "helper_sha256": "c55989fd2696dddfd176ea1a3b8352b874db3530077821b3d918f7e51663fcaa",
+  "models": {
+    "syndrome40": {
+      "target_pct": 40,
+      "ir_sha256": "dcdcf422df3eb4917d5e3a26285c6cbf3797c10df16fdb573f5a66a669bb0f50",
+      "lines": 7606,
+      "highest_address": 599,
+      "reads": 14980,
+      "weighted_reads": 45147,
+      "prior_cost": 53998,
+      "prior": "projected_static40_53998",
+      "scalar_and_vector_cost_match": true,
+      "identical_regenerations": 2
+    }
+  },
+  "suites": [
+    {
+      "key": "mask-dev",
+      "instances": 1024,
+      "role": "submitted",
+      "inputs_sha256_int16_le": "d76cda5095069f43162d44453c33d0d001bb7d9b03abbf7616b12d5f602a4e2d",
+      "targets_sha256_int16_le": "1c19f2b74f9f10e3cc257f6699c57707519fa6c362804dad4fc9f730b5b5a75b",
+      "models": {
+        "syndrome40": {
+          "successes": 492,
+          "prior_successes": 520,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    },
+    {
+      "key": "cyanseek-mask32-syndrome40-20261212-a",
+      "instances": 2048,
+      "role": "submitted",
+      "inputs_sha256_int16_le": "6896edff3198accb8515c40b47a78d82a36c901a3b9f22f24127fd74905006f4",
+      "targets_sha256_int16_le": "beb4a070c2ba8c28fb5159785587d50965989b757bd7f29c0409debe4e151170",
+      "models": {
+        "syndrome40": {
+          "successes": 967,
+          "prior_successes": 1040,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    },
+    {
+      "key": "cyanseek-mask32-syndrome40-20261212-b",
+      "instances": 2048,
+      "role": "submitted",
+      "inputs_sha256_int16_le": "0d9fc16841b340984c55de1f5742458617fd90633f381c43935139a412bec83f",
+      "targets_sha256_int16_le": "639ff61a8e488fa0c131713f6de2542999984e15eaa73064766ecccc4af0b790",
+      "models": {
+        "syndrome40": {
+          "successes": 1179,
+          "prior_successes": 1249,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    },
+    {
+      "key": "sutro-maintainer-20261212-mask32-01",
+      "instances": 2048,
+      "role": "reviewer",
+      "inputs_sha256_int16_le": "f83ed0f831ee163a31da33e9378c67371375a321efc248ff14aabbb775847f37",
+      "targets_sha256_int16_le": "33c358faba0cfc2ad1f6081eb5d08ae8558a1e151b1c2170aea89ebc13fd8285",
+      "models": {
+        "syndrome40": {
+          "successes": 1073,
+          "prior_successes": 1202,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    },
+    {
+      "key": "sutro-maintainer-20261212-mask32-02",
+      "instances": 2048,
+      "role": "reviewer",
+      "inputs_sha256_int16_le": "7e815ba03591fac8472ae3c514521aa5ca6f5e7739d78c45b4fae3d894abe4e0",
+      "targets_sha256_int16_le": "b716e11bcf48793c3fb6b096db11afa727a12d1cea32e10378a6dc71e151057d",
+      "models": {
+        "syndrome40": {
+          "successes": 1028,
+          "prior_successes": 1124,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    },
+    {
+      "key": "sutro-maintainer-20261212-mask32-03",
+      "instances": 2048,
+      "role": "reviewer",
+      "inputs_sha256_int16_le": "267bab273056771326080d2f78ee3f4df0ed33083cbb66bd6c62569695bc16b4",
+      "targets_sha256_int16_le": "dad4b6a6805c9eb32fcd51e4dff8777634027f572347e3e5f1aa34249e92fcba",
+      "models": {
+        "syndrome40": {
+          "successes": 1122,
+          "prior_successes": 1176,
+          "target_met": true,
+          "wrong_nonzero": 0,
+          "oracle_disagreements": 0
+        }
+      }
+    }
+  ],
+  "reviewer_totals": {
+    "syndrome40": {
+      "successes": 3223,
+      "instances": 6144
+    }
+  },
+  "status": "PASS",
+  "checks": "Static integer read cost including outputs, both trusted compilers, two exact regenerations with suite and scoring functions disabled, all official scores, submitted exact-match bitmaps and suite hashes, 16 scalar checks per suite per entry, whole-word GF(2) coverage oracle on every instance, distinct inputs.",
+  "scope": "Published bands are based on mask-dev exact recovery. Three fixed reviewer keys use 256 secrets with eight trials per secret. Results describe these samples. Historical timing of author holdout selection cannot be verified. Weighted reads are a static cost, not measured power consumption.",
+  "limitations": "Bank-local pivots and tail weight caps can miss valid masks. The last weight match can displace a consistent earlier match before the final syndrome test."
+}

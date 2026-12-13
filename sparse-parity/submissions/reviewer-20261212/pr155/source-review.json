@@ -1,0 +1,35 @@
+{
+  "pr": 155,
+  "reviewed_head": "fe3d9b98624e0aac4757fcbf90efe3777b427dd1",
+  "base": "08773c852efafa0834afd02088fb28de86a18c94",
+  "status": "PASS",
+  "review_scope": "Both generators and audit helpers were read in full. Each PR adds one generator, an audit helper and JSON, the frozen IR files, and an author report. The only edit to an existing file updates the relevant leaderboard rows. No scorer edits.",
+  "source": "The panel scan reduces projected columns, queues the last failed pivots and checks the residual on unused rows before accepting. It limits features for the 20% target, caps the static tail for 60% and enumerates more triples for 80%. The forced zero mask on misses is deliberate.",
+  "credits": "#150 odd-weight projection and #151 packing, predicates, builder and allocator credited.",
+  "author_audit": {
+    "command": "python -B submissions/projected_bands_audit.py",
+    "directory": "sparse-parity",
+    "python": "3.13.11",
+    "numpy": "2.5.4",
+    "network": "denied",
+    "returncode": 0,
+    "output": "All checks match the audit.",
+    "suite_keys": [
+      "mask-dev",
+      "cyanseek-mask32-panel-20261211-a",
+      "cyanseek-mask32-panel-20261211-b"
+    ],
+    "cases_per_program": 5120,
+    "sha256": {
+      "projected_bands.audit.json": "2d6c6af21a97406548c293b9bdcf49b090b491a1c1ae748922d1daf67b1cd4d8",
+      "projected_bands.py": "d9f5d6077e753c69258cbe83eafa141bc396bbce11c2b2366b131eeef13dc0ef",
+      "projected_bands20_mask32.ir": "afbe4dacb4342089de6cb85b999d494bf2713e299e3a43915dad7ccfa9f18930",
+      "projected_bands60_mask32.ir": "3dc6169ba211490f8084a24e40f588d00c0694af19c29e2b0dbb45efe3d063b9",
+      "projected_bands80_mask32.ir": "43c0c6193869f164bb085945710f5a11555c7db902e07cbed13f9dfc84a17f76",
+      "projected_bands_audit.py": "6c7c4d069f18389b262e6a32912aa67b2a60920cd2e3714f6fb53459569498e5"
+    }
+  },
+  "independent_replay": "python -B verify.py 155 /path/to/sparse-parity",
+  "verifier_sha256": "be10e02448115d18d49db766497d2b753cb3fc2d325975dbafdd3de46d1f7b7e",
+  "interpretation": "Static cost in the v3 read model. The published records use the deterministic development suite. Each held-out count is sample-specific. Author selection chronology cannot be inferred from a single submission commit."
+}
