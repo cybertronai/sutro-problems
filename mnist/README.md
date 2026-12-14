@@ -83,6 +83,11 @@ publicly committed beacon evaluation.
 
 PCA-QDA uses the corrected A100 measurement: **174 mJ above idle**; see its [energy audit and rerun instructions](submissions/medium-pca-qda-20260915/energy-audit/README.md).
 
+The [independent grid review](submissions/reviewer-20261213/README.md) reproduced
+all qualifying predictions for Oculus 31 and Cosine Fold 36. Both also passed
+their targets on 11 new paired draws. Cosine Fold 36's resized pixel hashes
+differed between Windows and macOS.
+
 ## MNIST-medium — 8% error target
 
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |

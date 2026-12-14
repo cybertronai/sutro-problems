@@ -1,0 +1,58 @@
+{
+  "pull_request": 163,
+  "reviewed_head": "a1e9519b50e5c3e16635b80a853f8ba7f13483e7",
+  "benchmark_revision": "c20dbcb7a7bb92850f6934361c5f30a85ebf0a64",
+  "spatial_model_revision": "5803d89ff799126e5203c451fd436a4ab62f38d4",
+  "source_sha256": {
+    "cf36.c": "237bcc2e7ae6180e72ccfbf07670a144d33b4ec4d34a0b768f79ea0ff291f627",
+    "grid.py": "46ea3b0851738a3d54ce8d447bcb3f6c41fe3a714a55a1347e6c119bc87f5c57",
+    "program.py": "11697ec6e27ebac7cdec6dc63690d5ac0751932727c7dab590f02640f6fbf5af",
+    "run.py": "01b8675b6102defac43c9e8a8ed59defd2666b30ac3fbf8d059fabf96f32ce91",
+    "verify.py": "eddfe866791cc3aa04324f391ff3c408eda0cbf955d2694cef366416f71cb2e6"
+  },
+  "reproduction": "Run the README reproduction commands with OPENBLAS_NUM_THREADS=1. The replay used macOS x86_64, Apple Clang 21, Python 3.12.12 and NumPy 1.26.4.",
+  "profile": "medium-error-targets-v1",
+  "fresh_cold_fits": 11,
+  "correct_by_draw": [
+    9329,
+    9303,
+    9285,
+    9290,
+    9272,
+    9261,
+    9291,
+    9262,
+    9284,
+    9228,
+    9317
+  ],
+  "correct": 102122,
+  "total": 110000,
+  "mean_percent": 92.83818181818182,
+  "sample_sd_pp": 0.28024340070082665,
+  "passing_error_bands_percent": [
+    8,
+    12
+  ],
+  "prediction_sha256": "a1d7214a7219abd3bb97022872be6d58976bca741e7bdd187ab772d83f07f123",
+  "replay": "Both raw MNIST archives, all row IDs, labels, 110000 predicted digits and all output tapes match. The upstream evaluator reproduced every count. Synthetic edge cases passed with zero disagreements in the 10000-example differential check.",
+  "matching_draw_hashes_out_of_11": {
+    "train_images": 0,
+    "test_images": 0,
+    "input_tape": 0
+  },
+  "scope": "Public draws only. Resized float32 image and input tape hashes differ across hosts. Changing the OpenBLAS kernel in the official area resize also changed hashes locally. No A100 measurements.",
+  "independent_grid_audit": {
+    "method": "Decoded all five bytecode blocks with the declared multiplicities and counted physical reads and writes. Matched the full dynamic hub access vector on draw 0. Recounted tape transfers per port and both feature-cache transfers for each training row under the serialized schedule.",
+    "bytecode_sha256": "3866e96024b3c662abc58183c7b3ad275c913ef434fc25053a6704e566165dbb",
+    "hub_access_vector_sha256": "d7f695a2262a86dbe2bd543dcceec2b559c172067188ef167f77027ef785deed",
+    "instructions": 309371802,
+    "scratch_reads": 613333186,
+    "scratch_writes": 309361802,
+    "word_node_hops": 101734046132,
+    "cycles": 1037463028,
+    "peak_bytes": 1470492,
+    "heaviest_tile_bytes": 48100,
+    "active_processors": 250
+  }
+}
