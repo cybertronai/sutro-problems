@@ -1,0 +1,73 @@
+{
+  "pull_request": 164,
+  "head": "0262b3a542e323b97f4a4a70a05c5658bfab7c6c",
+  "base": "c20dbcb7a7bb92850f6934361c5f30a85ebf0a64",
+  "scope": "CPU replay and serialized spatial-computer cost per full fit and prediction. No A100 measurements. Author's preselection timing is self-reported.",
+  "environment": {
+    "machine": "macOS x86_64",
+    "python": "3.13.11",
+    "numpy": "2.5.4",
+    "compiler": "Apple clang 21.0.0, -O3 -std=c++20 -ffp-contract=off -fno-fast-math"
+  },
+  "reproduce": "From mnist/submissions/oculus31 run the README commands with clang++ and then python ../reviewer-20261213/verify_oculus.py \"$RAW\" out",
+  "source_sha256": {
+    "grid.py": "4c620e701506e497958852145ae7027b3db195096ff4fee4ecad369b619e9cad",
+    "lower.py": "b66dfca52f990bb188249ee752dd02d1856e01525e589f3af3288dca617dca63",
+    "replay.cpp": "3edf3f6fa27e033bbc4a2cdcf55706340146e685ba444b2b67fd92e434ca0917",
+    "check.py": "2e1d2642cd1decf81c3e7022111b777c199e3624c9cfae79386595bd1296d962",
+    "reference.py": "2dfb9292c69c52ba117d72d13cb938dea743a891815d0701ca30114d3a969b96",
+    "traffic.py": "34763b85d0c2b6893f3f5051dee70fdd26e3d664912ff05e6b77785b0c2834a0",
+    "../../code/data.py": "982bedbc56d928760f47f78017102652fe5492c57e3160e410514ded445744fa",
+    "../../code/evaluate.py": "b2d9842f4539947cc3a192e8aa29e0490cfd7271c633838b7c81b5e1bff9f697",
+    "../grid-mlp-scoring-20260912/score.py": "41b47384ec525718a4546f98f5ad25a4d82dd8bdfb97a762e451476cae29eaf8",
+    "../grid-mlp-scoring-20260912/affine.py": "8ac38bf9fccbef87ba05c4dd6a4e5d9901dceae4e71baad0ddd5794c22298d45"
+  },
+  "grid": {
+    "program_sha256": "373f260fc205fda74556f639d4e2df9b77251bdeaf5d925b212badc644833df2",
+    "word_node_hops": 80426436178,
+    "cycles": 866980002,
+    "energy_mj": 0.080426436178,
+    "time_ms": 866.980002,
+    "peak_allocated_scratch_bytes": 1262928,
+    "input_tape_words": 1630000,
+    "output_tape_words": 10000,
+    "time_to_score_seconds": 4.487519674003124
+  },
+  "bytecode_sha256": "da9a732b5a5f268a3009a835340aeb875a1907c63a3855ebd6d3691b092e7194",
+  "grid_checks": "All five shared scorer tests passed. The regenerated score matched all fields except host scoring time. Executed address counts on seed 6184901 reproduced all six cost components.",
+  "profile": "medium-error-targets-v1",
+  "qualification": {
+    "correct_by_seed": {
+      "6184901": 9612,
+      "6184902": 9619,
+      "6184903": 9620,
+      "6184904": 9546,
+      "6184905": 9575,
+      "6184906": 9633,
+      "6184907": 9601,
+      "6184908": 9625,
+      "6184909": 9597,
+      "6184910": 9605,
+      "6184911": 9582
+    },
+    "correct": 105615,
+    "total": 110000,
+    "minimum_correct": 104500,
+    "mean_percent": 96.01363636363637,
+    "sample_sd_pp": 0.2549224481003086
+  },
+  "separate_holdout": {
+    "correct": 9631,
+    "total": 10000
+  },
+  "controls": {
+    "development_correct": 9612,
+    "rotated_agreement": 10000,
+    "single_class_7": 10000,
+    "first_tie": 10000,
+    "size": 10000
+  },
+  "replay": "The C++ VM and dense NumPy classifier agreed on all 120000 predictions including the separate holdout. All predictions match the archive. Apple's Accelerate backend produced different resized image hashes. Ordered FP32 fused multiply-add accumulation in both axes reproduced every archived image hash and the same predictions. The verification script checks these hashes and replays the exact inputs using double products and rounding each sum to FP32.",
+  "default_resize_manifest_sha256": "8a055864b96b829bdcc3127448ee08a62d2618934d6a1b03b51f97b60819999c",
+  "ordered_resize_manifest_sha256": "14ea9c68976089af57f58db43dc10a829e8b566edc88ed4da832d8496d09f608"
+}

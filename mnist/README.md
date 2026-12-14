@@ -79,20 +79,28 @@ publicly committed beacon evaluation.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-11 | 96.41% ± 0.13 pp | 290,000 | 9,300 | 440 | 3.7 × 10⁶ | [512-unit MLP (96% target)](submissions/medium96-grid-20260912/README.md) |
 | 2026-09-15 | 95.57% ± 0.17 pp | 174 | 3.3 | 0.19 | 2.0 × 10³ | [PCA-QDA](submissions/medium-pca-qda-20260915/README.md) |
+| 2026-12-13 | 96.01% ± 0.25 pp | — | — | 0.080 | 870 | [Oculus 31](submissions/oculus31/README.md) |
 
 PCA-QDA uses the corrected A100 measurement: **174 mJ above idle**; see its [energy audit and rerun instructions](submissions/medium-pca-qda-20260915/energy-audit/README.md).
+
+The [independent grid review](submissions/reviewer-20261213/README.md) reproduced
+all qualifying predictions for Oculus 31 and Cosine Fold 36. Both also passed
+their targets on 11 new paired draws. Cosine Fold 36's resized pixel hashes
+differed between Windows and macOS.
 
 ## MNIST-medium — 8% error target
 
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-16 | 98.12% ± 0.15 pp (A100); 98.11% ± 0.14 pp (grid) | 65,000 | 260 | 1,500 | 1.2 × 10⁷ | [512-filter CG pair](submissions/medium-cg-pair-20260916/README.md) |
+| 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
 
 ## MNIST-medium — 12% error target
 
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-14 | 89.28% ± 0.36 pp | 1,000 | 39 | — | — | [Reversible MLP, smaller workspace (12% error target)](submissions/rev88-20260914/cache-audit/README.md) |
+| 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
 
 ## MNIST-original — 1% test error target
 
