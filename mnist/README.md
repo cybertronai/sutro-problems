@@ -50,6 +50,7 @@ Accuracy targets:
 | 2026-09-15 | 67.11% ± 1.63 pp | 3,200 | 120 | 0.22 | 3,200 | [Panel-cached H32 MLP (1,000/1,000)](submissions/mlp-panels-revised-20260914/README.md) |
 | 2026-09-15 | 67.95% ± 1.64 pp | 0.59 | 0.017 | 0.00089 | 10 | [QDA](submissions/small-qda-20260915/README.md) |
 | 2026-09-15 | 68.39% ± 1.44 pp | — | — | 0.86 | 1.0 × 10⁴ | [9-64-10 SGD MLP](submissions/small64-sgd-20260915/report.md) |
+| 2026-12-30 | 68.75% ± 1.49 pp | — | — | 0.00035 | 4.4 | [Skyline Six](submissions/skyline-six/README.md) |
 
 The revised panel result uses the same source examples and draw seeds as H32,
 but regenerated resized-image hashes differ; see its report's reproducibility caveat.
@@ -80,6 +81,7 @@ publicly committed beacon evaluation.
 | 2026-09-11 | 96.41% ± 0.13 pp | 290,000 | 9,300 | 440 | 3.7 × 10⁶ | [512-unit MLP (96% target)](submissions/medium96-grid-20260912/README.md) |
 | 2026-09-15 | 95.57% ± 0.17 pp | 174 | 3.3 | 0.19 | 2.0 × 10³ | [PCA-QDA](submissions/medium-pca-qda-20260915/README.md) |
 | 2026-12-13 | 96.01% ± 0.25 pp | — | — | 0.080 | 870 | [Oculus 31](submissions/oculus31/README.md) |
+| 2026-12-30 | 95.69% ± 0.18 pp | — | — | 0.049 | 480 | [Patch 23](submissions/patch23/README.md) |
 
 PCA-QDA uses the corrected A100 measurement: **174 mJ above idle**; see its [energy audit and rerun instructions](submissions/medium-pca-qda-20260915/energy-audit/README.md).
 
@@ -94,6 +96,7 @@ differed between Windows and macOS.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-16 | 98.12% ± 0.15 pp (A100); 98.11% ± 0.14 pp (grid) | 65,000 | 260 | 1,500 | 1.2 × 10⁷ | [512-filter CG pair](submissions/medium-cg-pair-20260916/README.md) |
 | 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
+| 2026-12-30 | 95.69% ± 0.18 pp | — | — | 0.049 | 480 | [Patch 23](submissions/patch23/README.md) |
 
 ## MNIST-medium — 12% error target
 
@@ -101,6 +104,7 @@ differed between Windows and macOS.
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-14 | 89.28% ± 0.36 pp | 1,000 | 39 | — | — | [Reversible MLP, smaller workspace (12% error target)](submissions/rev88-20260914/cache-audit/README.md) |
 | 2026-12-13 | 92.84% ± 0.28 pp | — | — | 0.10 | 1.0 × 10³ | [Cosine Fold 36](submissions/cosine-fold36/README.md) |
+| 2026-12-30 | 95.69% ± 0.18 pp | — | — | 0.049 | 480 | [Patch 23](submissions/patch23/README.md) |
 
 ## MNIST-original — 1% test error target
 
