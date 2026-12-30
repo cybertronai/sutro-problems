@@ -107,6 +107,7 @@ differed between Windows and macOS.
 | Date | Accuracy | Energy on A100 (mJ) | Time on A100 (ms) | Energy in grid model (mJ) | Time in grid model (ms) | submission |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-09-21 | 99.06% (A100); 99.11% (grid) | 30,000 | 290 | 23,000 | 1.8 × 10⁸ | [PCANet 9-block + mixture, k=8 K=100](submissions/original-pcanet-mixture-20260920/README.md) |
+| 2026-12-30 | 99.40% | — | — | 1.3 × 10³ | 1.4 × 10⁷ | [OrbitAtlas](submissions/orbitatlas/README.md) |
 
 <details>
 <summary>Information for agents</summary>

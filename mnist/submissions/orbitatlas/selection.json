@@ -1,0 +1,211 @@
+{
+  "batch": 50,
+  "by": "RadarAI (yangyuwen-bri) with OpenAI Codex",
+  "cutoff_correct": 9900,
+  "dataset_seed": 20260910,
+  "design": "Sum logits from three models trained from scratch. All source pixels are supplied. The grid averages 2-by-2 blocks before the first training update. No training state is retained from development.",
+  "development": {
+    "heldout_range": [
+      50000,
+      60000
+    ],
+    "index_sha256": "deb387674b430bb54a25f21824f6b8a893a36e464ad0d6c1381e66bb9b747eb2",
+    "inputs": {
+      "train-images-idx3-ubyte.gz": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+      "train-labels-idx1-ubyte.gz": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c"
+    },
+    "protocol": "Only the official training tapes. Pilot runs may use prefixes of these disjoint partitions. Never carry learned parameters into a formal run.",
+    "seed": 20261230501,
+    "train_range": [
+      0,
+      50000
+    ]
+  },
+  "epochs": 36,
+  "expected_predictions": 10000,
+  "initialization_seeds": [
+    98,
+    77,
+    91
+  ],
+  "inputs": {
+    "test_images": [
+      "t10k-images-idx3-ubyte.gz",
+      "9fb629c4189551a2d022fa330f9573f3"
+    ],
+    "test_labels": [
+      "t10k-labels-idx1-ubyte.gz",
+      "ec29112dd5afa0611ce80d1b7f02629c"
+    ],
+    "train_images": [
+      "train-images-idx3-ubyte.gz",
+      "f68b3c2dcbeaaa9fbdd348bbdeb94873"
+    ],
+    "train_labels": [
+      "train-labels-idx1-ubyte.gz",
+      "d53e105ee54ea40749a09fcbcd1e9432"
+    ]
+  },
+  "layout_sha256": "bdba22e1d06a5fa6129a4ed9d8b8f87037d65b7037b8ed16dbbc16287b6660d0",
+  "locked_utc": "2026-12-30T11:13:19.217678+00:00",
+  "method": "OrbitAtlas",
+  "pilot_pair_correct": 9922,
+  "pilot_pair_total": 10000,
+  "pilot_scope": "NumPy approximations on training-only splits, using float32 operations with different reduction orders and weight layout. The third view is fixed analytically. Only the final v4 run counts.",
+  "pilots": [
+    {
+      "config": {
+        "T": 28,
+        "aug": 0.51,
+        "c": 8,
+        "h": 24,
+        "leak": 0.1,
+        "lr": 0.006,
+        "m": 4,
+        "ntrain": 10000,
+        "nvalid": 5000,
+        "p": 3,
+        "s": 3,
+        "seed": 77,
+        "shear": 0.145,
+        "t": 16,
+        "wid": 2.3
+      },
+      "correct": 4925,
+      "tag": "first",
+      "total": 5000
+    },
+    {
+      "config": {
+        "T": 36,
+        "aug": 0.46,
+        "c": 8,
+        "h": 32,
+        "leak": 0.1,
+        "lr": 0.0055,
+        "m": 5,
+        "ntrain": 25000,
+        "nvalid": 10000,
+        "p": 2,
+        "s": 4,
+        "seed": 98,
+        "shear": 0.145,
+        "t": 16,
+        "wid": 2.12
+      },
+      "correct": 9891,
+      "tag": "gear1",
+      "total": 10000
+    },
+    {
+      "config": {
+        "T": 36,
+        "aug": 0.52,
+        "c": 8,
+        "h": 32,
+        "leak": 0.1,
+        "lr": 0.0055,
+        "m": 5,
+        "ntrain": 50000,
+        "nvalid": 10000,
+        "p": 3,
+        "s": 3,
+        "seed": 77,
+        "shear": 0.155,
+        "t": 16,
+        "wid": 2.0
+      },
+      "correct": 9906,
+      "tag": "gear2",
+      "total": 10000
+    }
+  ],
+  "policy": "No official test tape used in model selection. One complete run. Record every unsuccessful run. Commit all test predictions before obtaining test labels. No parameter changes after this lock.",
+  "precomputed_grid": {
+    "active_issuers": 262,
+    "cycles": 14045082639416,
+    "elapsed_ms": 14045082.639416,
+    "energy_mJ": 1261.787731043586,
+    "instructions": 4570662178724,
+    "local_hops": 1195027947773954,
+    "mesh_hops": 66756266469632,
+    "op_counts": {
+      "add": 2218407781580,
+      "cmp.eq": 64800000,
+      "cmp.gt": 16788810000,
+      "copy": 33060880000,
+      "div": 6701612033,
+      "mul": 2214572587980,
+      "recv": 54940000,
+      "select": 16788900000,
+      "send": 10000,
+      "set": 60971570731,
+      "sub": 3250286400
+    },
+    "peak_reserved_words": 11820,
+    "reads": 9002999345986,
+    "remote_reads": 74998117035,
+    "remote_writes": 23631237704,
+    "reserved_words": 12028994,
+    "tape_hops": 3516800000,
+    "tiles_with_scratch": 1265,
+    "total_fJ": 1261787731043586,
+    "used_words": 12028874,
+    "writes": 4570662168724
+  },
+  "preflight": "Training images only. 50 train and 10 probe images. All 218844 scalar and row-replay memory words and all 10 predictions agreed. An alternative host dispatch implementation also agreed, but timed slower on this probe and was set aside. The primary host interpreter retains progress messages for full runs. First-update direct tensor verification covered 170808 words.",
+  "shuffle_seed": 8119,
+  "source_pins": {
+    "spatial": "5803d89ff799126e5203c451fd436a4ab62f38d4",
+    "sutro": "166268348f366cdeaa23b0c71f4a1004f6ada3b9"
+  },
+  "source_sha256": {
+    "check_batch.py": "7cc8af78d4aeb63e841d6a04a047425058ea230f5cbca411b5bf41948df25885",
+    "draws.py": "c339170b0a03b32327e646900d146fc1801331df49cc8a27290140f2d8e47107",
+    "evaluate.py": "862f6ad7ac6985d5bb09ebcd23800ec10e3b14240f5257bb9da339a6515f225e",
+    "network.py": "45962ca4811f1612b42bd467a6e38ef739acf5b843960687d39aca9081701f04",
+    "program.py": "7376736c7f8ae550de5b50ad4da135d61f8c5f920205bd7ae898150c60359973",
+    "rows.hpp": "7c58f737a255772636cb980dbfc9c6ba88a3ee4b483014d585dfa5350cb9788b",
+    "setup_model.py": "caa1a9da59def6f5ec038f21773a9cc0f08b7ee700a6adc346ce50b060a1dddc",
+    "trace.cpp": "4ba822f930ed6d3ed0366917ba58b9f916e67c0e9d4388b9fe9788601b562b83",
+    "verify_upstream.py": "f8ac5d8a4e5a3a520e5fcbc93323f39531fa96e814f27379e74cadbf505e447f"
+  },
+  "test_index_hash": "57944bd48cc9fb580b430f06429c5fa86677d59ab83a8c7c6f735820e32c4b1a",
+  "test_size": 10000,
+  "test_source": "official test",
+  "tier": "MNIST-original",
+  "trace_sha256": "0f3b922331a43ef5b1bc07bec532d4e635b9efca99fbe4a65084ca1514075e37",
+  "train_index_hash": "bcd5f711e30cd0dc47d7b017f11d498946c3a63f465eda560cfc53a059b3574f",
+  "train_size": 60000,
+  "train_source": "official train",
+  "views": [
+    {
+      "first": 4,
+      "second": 2,
+      "seed": 98,
+      "shear": 0.145,
+      "shift": 0.46,
+      "site": 124,
+      "width": 2.12
+    },
+    {
+      "first": 3,
+      "second": 3,
+      "seed": 77,
+      "shear": 0.155,
+      "shift": 0.52,
+      "site": 121,
+      "width": 2.0
+    },
+    {
+      "first": 4,
+      "second": 3,
+      "seed": 91,
+      "shear": 0.17,
+      "shift": 0.55,
+      "site": 127,
+      "width": 1.96
+    }
+  ],
+  "weight_parameters": 42702
+}
