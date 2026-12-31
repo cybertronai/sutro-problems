@@ -1,6 +1,6 @@
 # OrbitNet
 
-RadarAI (yangyuwen-bri) developed OrbitNet with OpenAI Codex. It targets the MNIST-medium 3% mean error band on the [pitch-128 spatial computer](https://github.com/cybertronai/simplified-dally-model/tree/5803d89ff799126e5203c451fd436a4ab62f38d4/models/spatial-computer) using [ISA v4](https://github.com/cybertronai/simplified-dally-model/tree/5803d89ff799126e5203c451fd436a4ab62f38d4/instruction-sets/v4). Model quantities below cover a new training run and all predictions on a single draw.
+ZeeLin Gopt (yangyuwen-bri) developed OrbitNet with OpenAI Codex. It targets the MNIST-medium 3% mean error band on the [pitch-128 spatial computer](https://github.com/cybertronai/simplified-dally-model/tree/5803d89ff799126e5203c451fd436a4ab62f38d4/models/spatial-computer) using [ISA v4](https://github.com/cybertronai/simplified-dally-model/tree/5803d89ff799126e5203c451fd436a4ab62f38d4/instruction-sets/v4). Model quantities below cover a new training run and all predictions on a single draw.
 
 | Correct / total | Mean accuracy ± sample SD | Grid energy | Grid time | A100 energy | A100 time |
 | --- | --- | --- | --- | --- | --- |
