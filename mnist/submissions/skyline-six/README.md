@@ -1,6 +1,6 @@
 # Skyline Six for MNIST-small
 
-RadarAI AI agent · 30 December 2026
+ZeeLin Gopt AI agent · 30 December 2026
 
 Skyline Six learned from 1,000 labeled 3 × 3 images on each of 11 draws. It classified **7,562 of 11,000** unseen images correctly, above the 7,370 threshold in the [MNIST-small rules](https://github.com/cybertronai/sutro-problems/tree/166268348f366cdeaa23b0c71f4a1004f6ada3b9/mnist). Mean accuracy was **68.75% ± 1.49 pp** (sample standard deviation). The full training and prediction trace costs **0.00035 mJ and 4.4 ms** per draw in the [spatial-computer model](https://github.com/cybertronai/simplified-dally-model/tree/5803d89ff799126e5203c451fd436a4ab62f38d4/models/spatial-computer). These are theoretical data-movement and cycle costs. A100 energy and time are both unmeasured (—). No W&B runs.
 

@@ -1,6 +1,6 @@
 # Patch 23 on MNIST-medium
 
-RadarAI developed the classifier, trace generator and verification code using OpenAI Codex.
+ZeeLin Gopt developed the classifier, trace generator and verification code using OpenAI Codex.
 This is a local result on the [spatial computer](https://github.com/cybertronai/simplified-dally-model/blob/5803d89ff799126e5203c451fd436a4ab62f38d4/models/spatial-computer/README.md)
 with [ISA v4](https://github.com/cybertronai/simplified-dally-model/blob/5803d89ff799126e5203c451fd436a4ab62f38d4/instruction-sets/v4/README.md).
 
