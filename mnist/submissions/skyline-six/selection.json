@@ -1,0 +1,177 @@
+{
+  "checksum_check": {
+    "failure": "Sutro converts IDX labels to int64. Our manifest hashes the original uint8 representation. Input tape bytes already matched.",
+    "kind": "post-score checksum audit",
+    "script_sha256": "d12276d6628abae941192eaa7a43bbfac25b3915df0c87b4696acd63fc81e71f"
+  },
+  "development_correct_by_draw": [
+    706,
+    706,
+    670,
+    685,
+    658,
+    715,
+    702,
+    679,
+    683,
+    688
+  ],
+  "development_notes": "The development pool is the sorted complement of the frozen training and test indices. The final trace was exercised on ten independently reshuffled draws of 1000 training and 1000 holdout images in this pool. Data generation used default_rng(234333).choice(41338,2000,replace=False) per draw.",
+  "draws_precommitted": {
+    "check": "Bitwise match on all development images and all 11 index permutations against the pinned official data.py. No labels scored.",
+    "dev_sha256": "7758ceb371080adc9aa39639fd39193f3695a1ec29d67fe7c061087c80a65035",
+    "development": 41338,
+    "development_overlap_formal": 0,
+    "formal_unique_indices": 18662,
+    "seeds": [
+      2026123001,
+      2026123002,
+      2026123003,
+      2026123004,
+      2026123005,
+      2026123006,
+      2026123007,
+      2026123008,
+      2026123009,
+      2026123010,
+      2026123011
+    ],
+    "split_sha256": {
+      "2026123001": [
+        "d2dd9ae218449e100a426768bb5499aa1cfb235c531822092570cfb1c393f32e",
+        "b8d6679d8cba7023ae2bdedf8975bf57c2540d1f35e28f16beefb59dc0a79805"
+      ],
+      "2026123002": [
+        "425b54d8e25a922733a2e380c8b7815abfdb9c97fabbb02ce7e429bbc92b17e9",
+        "b8759f7d85efed70c243cae8e864aec892af2714b1dd8a00194dc3c6118aebef"
+      ],
+      "2026123003": [
+        "fecf04d62d613525194b1c92ec736c1e10725a73c4d93fd8527faf8f4d5bf530",
+        "c48cb3ac331e82666baae7a99ed826eae5a5368d4787cfc32e2db148f2dd68bc"
+      ],
+      "2026123004": [
+        "b6e89fc3a5230040a539eee1a3faa3daf795e26ecd16c019366ef5c83ef990f3",
+        "36f34820012f35e6b22fa901b7ec3229cfc42fd1422d89b029b97cd5847789bf"
+      ],
+      "2026123005": [
+        "72db7385039204d7125db6b96ee4ec355b542d5e8942b3c34378a11572e5bd44",
+        "a8610590e749c6b4d5874bd7dfa657591d2854a3f694ca0f3754dbee1ef29fc0"
+      ],
+      "2026123006": [
+        "025b6bce62095c98bbe0954e8466c5f28948bf7c94d7642dccd00b1c55845a6e",
+        "c2c23adbd42ef2e690244147e9fbd9d90b37fb0d339fa5149532d0dc7db45535"
+      ],
+      "2026123007": [
+        "59b4ed0f2c57548385fa63a72731a1e5b5a438409fdfb8117bc5e6b802c3cab5",
+        "61339aff956c588c7f19c276dcc959f1ca178f29873661ff11c1dd66763714b1"
+      ],
+      "2026123008": [
+        "2ed8e8bec0c5dcd673d4b69f17abf98ae615148876861f485982fe1f914105f1",
+        "0a283b621dec7f1ea6d470483e3fde0b7b01d5607233fae98100a9c3b24e2299"
+      ],
+      "2026123009": [
+        "d498dbbcc14b7b71e8427d6b559190db113d563fba5e235d675b4da908f62751",
+        "6830198411921f3bd14dcc5eae8d2d2e586dd1d27971c99ff34c719767f3d2bb"
+      ],
+      "2026123010": [
+        "6ab783bc81a65b44b13c2c75a2f227a0d9c6d159c8c966041f10fde9402681cd",
+        "542776c21e7aba6ec848cf58b2df0706775b2ca8b0794cea747936948078eef4"
+      ],
+      "2026123011": [
+        "8f0ea10e0ee4d197a6350d8a68fa1a9e3278eb353c0128903b0f2be397b70535",
+        "bce71b3132df724339cd25fe596d9a0ffec380ee367a63c4e43ab609d64f63fa"
+      ]
+    },
+    "utc": "2026-12-30T08:45:31.900915+00:00"
+  },
+  "failed_designs": [
+    {
+      "description": "Add central intensity to both center features",
+      "development_mean_pct": 61.326
+    },
+    {
+      "description": "Use unadjusted top and bottom center pixels",
+      "development_mean_pct": 64.7181
+    }
+  ],
+  "failed_formal_draws": [],
+  "method_frozen": {
+    "development_overlap_formal": 0,
+    "formal_scored_draws": 0,
+    "method": "Skyline Six",
+    "pins": {
+      "spatial": "5803d89ff799126e5203c451fd436a4ab62f38d4",
+      "sutro": "166268348f366cdeaa23b0c71f4a1004f6ada3b9"
+    },
+    "seeds": [
+      2026123001,
+      2026123002,
+      2026123003,
+      2026123004,
+      2026123005,
+      2026123006,
+      2026123007,
+      2026123008,
+      2026123009,
+      2026123010,
+      2026123011
+    ],
+    "selection": "Six fixed transformed edge and center features. No learned state from development. Kernel and constants fixed before all eleven draws.",
+    "sources": {
+      "audit.py": "d67039fc54487dad217abfde82e5cda7e52288b9319e4da44f8c493ac6e4ac1a",
+      "draws.py": "d8e4bf91e6a4331109334eda4a280b6b2beffc3f214f5cdee2bb15e74bbc9851",
+      "evaluate.py": "f549f9aeb97293490b87d1c60534d988c67dc0bb8b749e483eae207c7d9708a4",
+      "grid.cpp": "31137cd082fd09424ac2a5976c610e14330d1a78be5d7e88cd12efa4d792fcd0",
+      "skyline.py": "6a8988f53bdb4a6a23ebf4c4fbf3a4f56b25bbadfc03be473628f11ee4aa936e"
+    },
+    "split_sha256": {
+      "2026123001": [
+        "d2dd9ae218449e100a426768bb5499aa1cfb235c531822092570cfb1c393f32e",
+        "b8d6679d8cba7023ae2bdedf8975bf57c2540d1f35e28f16beefb59dc0a79805"
+      ],
+      "2026123002": [
+        "425b54d8e25a922733a2e380c8b7815abfdb9c97fabbb02ce7e429bbc92b17e9",
+        "b8759f7d85efed70c243cae8e864aec892af2714b1dd8a00194dc3c6118aebef"
+      ],
+      "2026123003": [
+        "fecf04d62d613525194b1c92ec736c1e10725a73c4d93fd8527faf8f4d5bf530",
+        "c48cb3ac331e82666baae7a99ed826eae5a5368d4787cfc32e2db148f2dd68bc"
+      ],
+      "2026123004": [
+        "b6e89fc3a5230040a539eee1a3faa3daf795e26ecd16c019366ef5c83ef990f3",
+        "36f34820012f35e6b22fa901b7ec3229cfc42fd1422d89b029b97cd5847789bf"
+      ],
+      "2026123005": [
+        "72db7385039204d7125db6b96ee4ec355b542d5e8942b3c34378a11572e5bd44",
+        "a8610590e749c6b4d5874bd7dfa657591d2854a3f694ca0f3754dbee1ef29fc0"
+      ],
+      "2026123006": [
+        "025b6bce62095c98bbe0954e8466c5f28948bf7c94d7642dccd00b1c55845a6e",
+        "c2c23adbd42ef2e690244147e9fbd9d90b37fb0d339fa5149532d0dc7db45535"
+      ],
+      "2026123007": [
+        "59b4ed0f2c57548385fa63a72731a1e5b5a438409fdfb8117bc5e6b802c3cab5",
+        "61339aff956c588c7f19c276dcc959f1ca178f29873661ff11c1dd66763714b1"
+      ],
+      "2026123008": [
+        "2ed8e8bec0c5dcd673d4b69f17abf98ae615148876861f485982fe1f914105f1",
+        "0a283b621dec7f1ea6d470483e3fde0b7b01d5607233fae98100a9c3b24e2299"
+      ],
+      "2026123009": [
+        "d498dbbcc14b7b71e8427d6b559190db113d563fba5e235d675b4da908f62751",
+        "6830198411921f3bd14dcc5eae8d2d2e586dd1d27971c99ff34c719767f3d2bb"
+      ],
+      "2026123010": [
+        "6ab783bc81a65b44b13c2c75a2f227a0d9c6d159c8c966041f10fde9402681cd",
+        "542776c21e7aba6ec848cf58b2df0706775b2ca8b0794cea747936948078eef4"
+      ],
+      "2026123011": [
+        "8f0ea10e0ee4d197a6350d8a68fa1a9e3278eb353c0128903b0f2be397b70535",
+        "bce71b3132df724339cd25fe596d9a0ffec380ee367a63c4e43ab609d64f63fa"
+      ]
+    },
+    "trace_sha256": "be8e46de0b6adba5b5de89ddecf5aed558f59b3c5c22e14646bddd9426717a1e",
+    "utc": "2026-12-30T08:53:49.830424+00:00"
+  },
+  "scope": "Local development and frozen evaluation plan"
+}
