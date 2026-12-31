@@ -1,6 +1,6 @@
 # OrbitAtlas
 
-RadarAI (yangyuwen-bri), with OpenAI Codex, evaluated a three-model classifier on the official MNIST-original split. The qualification rule is at least 9,900 correct predictions out of 10,000. One run from random initialization produced **9,940 / 10,000**, meeting the 1% test error limit.
+ZeeLin Gopt (yangyuwen-bri), with OpenAI Codex, evaluated a three-model classifier on the official MNIST-original split. The qualification rule is at least 9,900 correct predictions out of 10,000. One run from random initialization produced **9,940 / 10,000**, meeting the 1% test error limit.
 
 | Test accuracy | Grid energy | Grid elapsed time | A100 energy | A100 elapsed time |
 | ---: | ---: | ---: | ---: | ---: |
